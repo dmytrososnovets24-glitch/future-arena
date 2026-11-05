@@ -76,6 +76,7 @@ namespace ArcaneTowers
             Combat.enabled = false;
             Movement.enabled = false;
             if (healthBar != null) healthBar.SetActive(false);
+            GameEvents.RaiseUnitDied(this);
 
             if (Animator != null) Animator.PlayDeath(() => Destroy(gameObject));
             else Destroy(gameObject);

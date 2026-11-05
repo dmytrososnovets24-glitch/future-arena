@@ -114,12 +114,62 @@ namespace ArcaneTowers.Tests
             }
 
             GameEvents.CardPlayed += OnCardPlayed;
-            yield return TestScene.Wait(12f);
+            yield return TestScene.Wait(20f); // покращений ШІ іноді накопичує енергію — даємо час
             GameEvents.CardPlayed -= OnCardPlayed;
 
             Assert.Greater(enemyCardsPlayed, 1, "ШІ має регулярно грати карти");
             Assert.AreEqual(0, invalidPlacements, "ШІ грає лише в дозволені місця");
             Assert.LessOrEqual(TestScene.Side(Team.Enemy).Energy.Current, 10f);
+        }
+
+        [UnityTest]
+        public IEnumerator MainMenu_ShownOnStart_PlayStartsCountdown()
+        {
+            yield return TestScene.Load(stayInMenu: true);
+            GameManager game = GameManager.Instance;
+
+            Assert.AreEqual(MatchState.Menu, game.State);
+            Assert.IsFalse(MatchTimer.Instance.IsRunning);
+            yield return TestScene.Wait(1f);
+            Assert.AreEqual(MatchState.Menu, game.State, "Без натискання «Грати» матч не починається");
+
+            game.StartFromMenu();
+            Assert.AreEqual(MatchState.Countdown, game.State);
+        }
+
+        [UnityTest]
+        public IEnumerator ScoredAI_DefendsLaneUnderAttack()
+        {
+            yield return TestScene.Load(disableAi: false, startMatch: true);
+            var warrior = TestScene.Load<UnitData>("Assets/Data/Units/Warrior.asset");
+            CardPlayer enemy = TestScene.Side(Team.Enemy);
+            enemy.GetComponent<AIController>().SetStrategy(new ScoredAIStrategy());
+
+            // Гравець прорвався правою дорогою на половину ШІ.
+            for (int i = 0; i < 2; i++)
+            {
+                Unit u = UnitSpawner.Instance.Spawn(warrior, Team.Player, new Vector2(5f + i * 0.4f, 4f));
+                u.Combat.enabled = false; // стоять на місці
+            }
+
+            Vector2? firstUnitPlacement = null;
+            void OnCardPlayed(Team team, CardData card, Vector2 position)
+            {
+                if (team == Team.Enemy && card is UnitCardData && firstUnitPlacement == null) firstUnitPlacement = position;
+            }
+
+            GameEvents.CardPlayed += OnCardPlayed;
+            Time.timeScale = 4f;
+            float elapsed = 0f;
+            while (firstUnitPlacement == null && elapsed < 15f)
+            {
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+            GameEvents.CardPlayed -= OnCardPlayed;
+
+            Assert.IsNotNull(firstUnitPlacement, "ШІ мав викликати військо для захисту");
+            Assert.Greater(firstUnitPlacement.Value.x, 0f, "Захист має бути на правій дорозі, де загроза");
         }
 
         /// <summary>

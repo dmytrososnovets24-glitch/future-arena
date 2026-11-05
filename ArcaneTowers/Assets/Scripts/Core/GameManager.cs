@@ -6,6 +6,7 @@ namespace ArcaneTowers
 {
     public enum MatchState
     {
+        Menu,      // головне меню
         Countdown, // відлік 3-2-1 перед початком
         Playing,   // матч іде
         Ended      // результат визначено
@@ -55,8 +56,42 @@ namespace ArcaneTowers
 
         private void Start()
         {
-            State = MatchState.Countdown;
             CountdownRemaining = countdownSeconds;
+
+            // Після «Грати знову» меню не показуємо — одразу новий матч.
+            if (GameSettings.SkipMenuOnce)
+            {
+                GameSettings.SkipMenuOnce = false;
+                State = MatchState.Countdown;
+            }
+            else
+            {
+                State = MatchState.Menu;
+            }
+        }
+
+        /// <summary>Кнопка «Грати» в головному меню.</summary>
+        public void StartFromMenu()
+        {
+            if (State != MatchState.Menu) return;
+            CountdownRemaining = countdownSeconds;
+            State = MatchState.Countdown;
+        }
+
+        /// <summary>Повернутися в головне меню (перезапуск сцени з меню).</summary>
+        public void ReturnToMenu()
+        {
+            GameSettings.SkipMenuOnce = false;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        public void QuitGame()
+        {
+            Application.Quit();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#endif
         }
 
         private void Update()
@@ -79,11 +114,12 @@ namespace ArcaneTowers
         /// <summary>Пропустити відлік (використовується в тестах).</summary>
         public void BeginMatchNow()
         {
-            if (State == MatchState.Countdown) StartPlaying();
+            if (State == MatchState.Menu || State == MatchState.Countdown) StartPlaying();
         }
 
         public void Restart()
         {
+            GameSettings.SkipMenuOnce = true;
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }

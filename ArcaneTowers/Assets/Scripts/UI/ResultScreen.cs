@@ -12,6 +12,7 @@ namespace ArcaneTowers
         [SerializeField] private Text subtitleText;
         [SerializeField] private Text statsText;
         [SerializeField] private Button restartButton;
+        [SerializeField] private Button menuButton;
         [Tooltip("Пауза перед показом (реальні секунди), щоб гравець побачив, чим закінчився бій")]
         [SerializeField] private float showDelay = 1f;
 
@@ -25,6 +26,7 @@ namespace ArcaneTowers
         {
             panel.SetActive(false);
             restartButton.onClick.AddListener(game.Restart);
+            if (menuButton != null) menuButton.onClick.AddListener(game.ReturnToMenu);
             game.MatchEnded += OnMatchEnded;
         }
 

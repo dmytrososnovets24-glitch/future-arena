@@ -34,6 +34,10 @@ namespace ArcaneTowers.EditorTools
             // решта: 128 px = 1 одиниця (юніти, споруди), частинки 512 px = 4 одиниці.
             importer.spritePixelsPerUnit = isTile ? 64 : 128;
             importer.wrapMode = isTile ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+
+            // Кнопки UI Pack — 9-slice: кути не розтягуються при зміні розміру кнопки.
+            if (assetPath.Contains("/UI/") && !assetPath.Contains("icon_"))
+                importer.spriteBorder = new Vector4(16f, 20f, 16f, 16f);
         }
     }
 }

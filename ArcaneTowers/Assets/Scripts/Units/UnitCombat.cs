@@ -109,6 +109,7 @@ namespace ArcaneTowers
             }
 
             Attacked?.Invoke(unit, target);
+            GameEvents.RaiseUnitAttacked(unit, target, unit.Data.IsRanged);
         }
     }
 }

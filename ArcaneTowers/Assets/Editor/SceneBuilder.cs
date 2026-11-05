@@ -50,6 +50,85 @@ namespace ArcaneTowers.EditorTools
             public TowerData Fortress, SideTower;
             public UnitData Warrior, Mage, Golem, FireSpirit;
             public DeckData PlayerDeck, EnemyDeck;
+            public SoundBank Sounds;
+        }
+
+        // ---------- Звук ----------
+
+        private const string AudioFolder = "Assets/Audio";
+
+        private static AudioClip Clip(string path)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioFolder}/{path}");
+            if (clip == null) Debug.LogError("[Arcane Towers] Не знайдено звук: " + path);
+            return clip;
+        }
+
+        /// <summary>Набір кліпів: prefix + номер (наприклад, Kenney/Impact/impactMining_00 + 0..4 + .ogg).</summary>
+        private static AudioClip[] Clips(string prefix, params int[] numbers)
+        {
+            var clips = new AudioClip[numbers.Length];
+            for (int i = 0; i < numbers.Length; i++) clips[i] = Clip($"{prefix}{numbers[i]}.ogg");
+            return clips;
+        }
+
+        private static AudioClip Music(string fileName)
+        {
+            string path = $"{AudioFolder}/Music/{fileName}";
+            // Довгі треки читаємо потоком з диска — так вони не займають багато пам'яті.
+            var importer = (AudioImporter)AssetImporter.GetAtPath(path);
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            if (settings.loadType != AudioClipLoadType.Streaming)
+            {
+                settings.loadType = AudioClipLoadType.Streaming;
+                importer.defaultSampleSettings = settings;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+        }
+
+        /// <summary>
+        /// Звуки гри (Kenney CC0) і музика (RandomMind, CC0). Вибір джинглів перемоги/поразки зроблено
+        /// за напрямком висоти тону: висхідна мелодія — перемога, низхідна — поразка.
+        /// </summary>
+        private static SoundBank CreateSoundBank()
+        {
+            var bank = LoadOrCreate<SoundBank>($"{DataFolder}/Audio/SoundBank.asset", b => { });
+
+            bank.battleMusic = Music("BattleLoop_MarketDay.mp3");
+            bank.finalMinuteMusic = Music("FinalMinute_MinstrelDance.mp3");
+
+            bank.cardPlaced = Clips("Kenney/Interface/drop_00", 1, 2, 3, 4);
+            bank.spellCast = new[] { Clip("Kenney/Jingles/jingles_HIT12.ogg"), Clip("Kenney/Jingles/jingles_HIT07.ogg") };
+            bank.cardSelected = Clips("Kenney/Interface/select_00", 1, 2, 3);
+            bank.playRejected = Clips("Kenney/Interface/error_00", 2, 4);
+
+            bank.meleeHit = Concat(Clips("Kenney/Impact/impactMetal_medium_00", 0, 1, 2, 3, 4),
+                Clips("Kenney/Impact/impactPunch_medium_00", 0, 1, 2));
+            bank.rangedShot = Clips("Kenney/Interface/pluck_00", 1, 2);
+            bank.projectileImpact = Clips("Kenney/Impact/impactPlate_medium_00", 0, 1, 2, 3, 4);
+            bank.towerShot = Clips("Kenney/Interface/switch_00", 2, 3, 5);
+            bank.unitDeath = Clips("Kenney/Impact/impactSoft_heavy_00", 0, 1, 2, 3, 4);
+            bank.towerDestroyed = Clips("Kenney/Impact/impactMining_00", 0, 1, 2, 3, 4);
+            bank.explosion = Concat(Clips("Kenney/Impact/impactPunch_heavy_00", 0, 1, 2),
+                Clips("Kenney/Impact/impactWood_heavy_00", 0, 1));
+
+            bank.countdownTick = Clip("Kenney/Interface/tick_002.ogg");
+            bank.countdownGo = Clip("Kenney/Jingles/jingles_HIT10.ogg");
+            bank.victory = Clip("Kenney/Jingles/jingles_PIZZI02.ogg");
+            bank.defeat = Clip("Kenney/Jingles/jingles_STEEL14.ogg");
+            bank.draw = Clip("Kenney/Jingles/jingles_PIZZI15.ogg");
+
+            EditorUtility.SetDirty(bank);
+            return bank;
+        }
+
+        private static AudioClip[] Concat(AudioClip[] a, AudioClip[] b)
+        {
+            var result = new AudioClip[a.Length + b.Length];
+            a.CopyTo(result, 0);
+            b.CopyTo(result, a.Length);
+            return result;
         }
 
         [MenuItem("Tools/Arcane Towers/Build Scene")]
@@ -177,6 +256,8 @@ namespace ArcaneTowers.EditorTools
             heal.effectSprite = ArtLibrary.Particle("circle_03");
             heal.effectColor = new Color(0.45f, 1f, 0.55f, 0.6f);
             EditorUtility.SetDirty(heal);
+
+            data.Sounds = CreateSoundBank();
 
             // --- Колоди (6 карт: 4 війська + 2 заклинання) ---
             var allCards = new List<CardData> { warriorCard, mageCard, golemCard, spiritCard, fireball, heal };
@@ -403,6 +484,22 @@ namespace ArcaneTowers.EditorTools
                 Vector2.one, new Color(1f, 1f, 1f, 0.35f), OrderCursor);
             cursor.sprite = Circle;
             cursor.enabled = false;
+
+            // --- Звук і ефекти (слухають GameEvents) ---
+            CameraShake shake = camera.gameObject.AddComponent<CameraShake>();
+
+            var audioObject = new GameObject("Audio");
+            AudioManager audio = audioObject.AddComponent<AudioManager>();
+            SetField(audio, "bank", data.Sounds);
+            SetField(audio, "game", game);
+            SetField(audio, "timer", timer);
+
+            var fxObject = new GameObject("FX");
+            FxManager fx = fxObject.AddComponent<FxManager>();
+            SetField(fx, "cameraShake", shake);
+            SetList(fx, "puffFrames", ArtLibrary.SmokeFrames("WhitePuff", "whitePuff", 9));
+            SetField(fx, "hitSpark", ArtLibrary.Particle("star_06"));
+            SetField(fx, "ring", ArtLibrary.Particle("circle_02"));
 
             UIManager ui = UiBuilder.Build(camera, game, timer, playerSide, input);
 

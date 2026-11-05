@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c0f587d746bc584bb08020816d8ade9, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: ArcaneTowers::ArcaneTowers.SoundBank
+  battleMusic: {fileID: 8300000, guid: bbc92018aa8652246aeed0aaf6b01afc, type: 3}
+  finalMinuteMusic: {fileID: 8300000, guid: b64c0e4a320094c4984f14d24c13d445, type: 3}
+  musicVolume: 0.35
+  cardPlaced:
+  - {fileID: 8300000, guid: 680b7aac04cf8a44aa6c86443956830a, type: 3}
+  - {fileID: 8300000, guid: ebd3ce149cea91543884915e66fdf97f, type: 3}
+  - {fileID: 8300000, guid: 616628e8419000a4a847e44086e5aa08, type: 3}
+  - {fileID: 8300000, guid: 52121b97fb8ca154290940a127fc8d82, type: 3}
+  spellCast:
+  - {fileID: 8300000, guid: 605c07632404b7a4ab7675884586e992, type: 3}
+  - {fileID: 8300000, guid: 5a7f63cd304282d4595c51927598315c, type: 3}
+  cardSelected:
+  - {fileID: 8300000, guid: 56727f7efa9cb814f861538e7bb7734d, type: 3}
+  - {fileID: 8300000, guid: 75d043f3818a83544a3b86e5124980d7, type: 3}
+  - {fileID: 8300000, guid: 24e253215bbbe204bba7fb6df26b412d, type: 3}
+  playRejected:
+  - {fileID: 8300000, guid: 5ee8615fb5065924fab56bcff01073e0, type: 3}
+  - {fileID: 8300000, guid: 3d4db628d7f723448b714cc10f22b7e2, type: 3}
+  meleeHit:
+  - {fileID: 8300000, guid: a65b5faa8b1dccb49a3981b789b51f89, type: 3}
+  - {fileID: 8300000, guid: d9efa51dc38975a48b58fe92164d64ba, type: 3}
+  - {fileID: 8300000, guid: c798811077d1e1e4390c59afae5c07d2, type: 3}
+  - {fileID: 8300000, guid: e91e12dbc5c4886469307fc366325ba0, type: 3}
+  - {fileID: 8300000, guid: 102aea7dd5ca5e5478c939e31118654c, type: 3}
+  - {fileID: 8300000, guid: 96d92dd9d0df52743846825f53721c0d, type: 3}
+  - {fileID: 8300000, guid: c0d69e5ae63ff574c9c5254052c5c782, type: 3}
+  - {fileID: 8300000, guid: 1e1730c9e19568446b42b167deae1702, type: 3}
+  rangedShot:
+  - {fileID: 8300000, guid: 24500bfbfa9f4aa42b2ca9aac5dcefc8, type: 3}
+  - {fileID: 8300000, guid: 5279890626333674ca523cd14094fdba, type: 3}
+  projectileImpact:
+  - {fileID: 8300000, guid: 703452084acc911438cd3751d40f3d05, type: 3}
+  - {fileID: 8300000, guid: 9d47501a3f1eebe40bd45e4b28e32112, type: 3}
+  - {fileID: 8300000, guid: 7afcd78ac25384c4fb830fb037a74bdd, type: 3}
+  - {fileID: 8300000, guid: 0fe7fb869d6204a43b0750759bb1bd05, type: 3}
+  - {fileID: 8300000, guid: fc268c229162fb74087edabce1285061, type: 3}
+  towerShot:
+  - {fileID: 8300000, guid: d05d1ab9424f9464da50a2cb0ad507d2, type: 3}
+  - {fileID: 8300000, guid: c67bcc60bd85b374c9b8bb15a042ac48, type: 3}
+  - {fileID: 8300000, guid: 4e13c193cec33bf48b5d4a75f70b1a49, type: 3}
+  unitDeath:
+  - {fileID: 8300000, guid: e95eb641d1453c8498fb7902f0e5a96d, type: 3}
+  - {fileID: 8300000, guid: 91705a095ce424840ad3fae6ab1fea18, type: 3}
+  - {fileID: 8300000, guid: 047341758b2337f4fb05a78200c2dd65, type: 3}
+  - {fileID: 8300000, guid: 14b9465f29d898149975932fcb152f11, type: 3}
+  - {fileID: 8300000, guid: d3346f0cbb8cb054d9dfd989f592c9cf, type: 3}
+  towerDestroyed:
+  - {fileID: 8300000, guid: 7575c751b2949f2448115807ed6fba61, type: 3}
+  - {fileID: 8300000, guid: 229867748792d404980c49171def5214, type: 3}
+  - {fileID: 8300000, guid: ff4f88e80273e644694bc012a076c8e9, type: 3}
+  - {fileID: 8300000, guid: aec2a9e2be70971418da41113e7f998b, type: 3}
+  - {fileID: 8300000, guid: 9341285b2e8ba3842bbf34d0f35164be, type: 3}
+  explosion:
+  - {fileID: 8300000, guid: dbb849c84b3e2d04499db4cc57468a40, type: 3}
+  - {fileID: 8300000, guid: 9c4972fd4d1eb0d4ebc9932a741678db, type: 3}
+  - {fileID: 8300000, guid: 9515948fdd1b24543af98b94111c8c71, type: 3}
+  - {fileID: 8300000, guid: bf47cc27e3ef5fc4fb3812b4cf262957, type: 3}
+  - {fileID: 8300000, guid: 0ca64060a5169f344bbd3509392b96ab, type: 3}
+  countdownTick: {fileID: 8300000, guid: 95fdb3b35dd398c41b6aaf9bc2f9cd7f, type: 3}
+  countdownGo: {fileID: 8300000, guid: b69dc276aa473c2409973a7f4adab7a6, type: 3}
+  victory: {fileID: 8300000, guid: bb013103c6e2e35428eedc8fc155bb95, type: 3}
+  defeat: {fileID: 8300000, guid: b797671f7b93de542b6ffba1f982ea4d, type: 3}
+  draw: {fileID: 8300000, guid: 0de81afd7038d484b801a076caad8db5, type: 3}
+  effectsVolume: 0.7

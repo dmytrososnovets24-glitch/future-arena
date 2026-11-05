@@ -41,7 +41,10 @@ namespace ArcaneTowers
             if ((next - lastTargetPosition).sqrMagnitude < 0.01f)
             {
                 if (target != null && target.IsAlive)
+                {
                     target.TakeDamage(damage);
+                    GameEvents.RaiseProjectileHit(lastTargetPosition);
+                }
 
                 Destroy(gameObject);
             }

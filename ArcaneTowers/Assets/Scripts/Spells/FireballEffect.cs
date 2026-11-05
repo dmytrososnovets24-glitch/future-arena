@@ -50,6 +50,8 @@ namespace ArcaneTowers
                 victim.TakeDamage(data.DamageFor(victim));
             }
 
+            GameEvents.RaiseFireballExploded(target, data.radius);
+
             if (data.explosionFrames != null && data.explosionFrames.Length > 0)
                 SpriteSequence.Spawn(data.explosionFrames, target, data.radius * 2.4f, Color.white);
             else

@@ -20,9 +20,15 @@ namespace ArcaneTowers.EditorTools
         private static readonly Color EnergyColor = new Color(0.78f, 0.35f, 1f, 1f);
         private static readonly Color SelectedColor = new Color(1f, 0.85f, 0.3f, 1f);
 
+        private const string KenneyUi = "Assets/Art/Kenney/UI";
+
         private static Font font;
         private static Sprite rounded;
         private static Sprite knob;
+
+        /// <summary>Кнопка Kenney UI Pack заданого кольору (green, blue, yellow, grey, red).</summary>
+        private static Sprite KenneyButton(string color) =>
+            AssetDatabase.LoadAssetAtPath<Sprite>($"{KenneyUi}/button_{color}.png");
 
         public static UIManager Build(Camera camera, GameManager game, MatchTimer timer, CardPlayer player,
             PlayerInputController input)
@@ -124,6 +130,7 @@ namespace ArcaneTowers.EditorTools
             countdownOutline.effectDistance = new Vector2(4f, -4f);
 
             CreateResultScreen(root, game);
+            CreateMainMenu(root, game);
 
             SetField(ui, "game", game);
             SetField(ui, "countdownText", countdown);
@@ -217,15 +224,13 @@ namespace ArcaneTowers.EditorTools
             Anchor(stats.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -330f), new Vector2(860f, 100f));
             stats.lineSpacing = 1.2f;
 
-            Image buttonImage = CreateImage("RestartButton", card, rounded, new Color(0.35f, 0.75f, 0.4f));
-            Anchor(buttonImage.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 100f), new Vector2(460f, 110f));
-            buttonImage.raycastTarget = true;
-            var button = buttonImage.gameObject.AddComponent<Button>();
-            button.targetGraphic = buttonImage;
-            Text buttonText = CreateText("Label", buttonImage.rectTransform, "Грати знову", 46, Color.white, TextAnchor.MiddleCenter);
-            Stretch(buttonText.rectTransform);
+            Button button = CreateButton("RestartButton", card, KenneyButton("green"), "Грати знову", 44,
+                new Vector2(0.5f, 0f), new Vector2(-130f, 100f), new Vector2(380f, 110f));
+            Button menuButton = CreateButton("MenuButton", card, KenneyButton("grey"), "Меню", 44,
+                new Vector2(0.5f, 0f), new Vector2(225f, 100f), new Vector2(260f, 110f));
 
             dim.gameObject.SetActive(false); // показується лише в кінці матчу
+            SetField(screen, "menuButton", menuButton);
 
             SetField(screen, "game", game);
             SetField(screen, "panel", dim.gameObject);
@@ -233,6 +238,85 @@ namespace ArcaneTowers.EditorTools
             SetField(screen, "subtitleText", subtitle);
             SetField(screen, "statsText", stats);
             SetField(screen, "restartButton", button);
+        }
+
+        /// <summary>Головне меню: назва, складність ШІ, «Грати», «Вихід».</summary>
+        private static void CreateMainMenu(RectTransform root, GameManager game)
+        {
+            var menuObject = new GameObject("MainMenu", typeof(RectTransform));
+            var menuRect = menuObject.GetComponent<RectTransform>();
+            menuRect.SetParent(root, false);
+            Stretch(menuRect);
+            MainMenu menu = menuObject.AddComponent<MainMenu>();
+
+            Image dim = CreateImage("Panel", menuRect, null, new Color(0.03f, 0.05f, 0.08f, 0.78f));
+            Stretch(dim.rectTransform);
+            dim.raycastTarget = true;
+
+            Text title = CreateText("Title", dim.rectTransform, "ARCANE TOWERS", 104, new Color(1f, 0.85f, 0.35f), TextAnchor.MiddleCenter);
+            Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -330f), new Vector2(1060f, 160f));
+            var titleOutline = title.gameObject.AddComponent<Outline>();
+            titleOutline.effectColor = new Color(0.25f, 0.1f, 0f, 1f);
+            titleOutline.effectDistance = new Vector2(5f, -5f);
+
+            Text subtitle = CreateText("Subtitle", dim.rectTransform, "Тактичний бій у реальному часі", 42,
+                new Color(1f, 1f, 1f, 0.85f), TextAnchor.MiddleCenter);
+            Anchor(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -440f), new Vector2(1000f, 60f));
+
+            Text difficultyLabel = CreateText("DifficultyLabel", dim.rectTransform, "Складність суперника", 40,
+                Color.white, TextAnchor.MiddleCenter);
+            Anchor(difficultyLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 230f), new Vector2(900f, 60f));
+
+            string[] names = { "Легкий", "Звичайний", "Складний" };
+            string[] colors = { "green", "blue", "red" };
+            var difficultyButtons = new Button[names.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                difficultyButtons[i] = CreateButton($"Difficulty_{i}", dim.rectTransform, KenneyButton(colors[i]), names[i], 38,
+                    new Vector2(0.5f, 0.5f), new Vector2(-320f + i * 320f, 130f), new Vector2(290f, 100f));
+            }
+
+            Text hint = CreateText("DifficultyHint", dim.rectTransform, "", 32, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleCenter);
+            Anchor(hint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(1000f, 50f));
+
+            Button play = CreateButton("PlayButton", dim.rectTransform, KenneyButton("yellow"), "ГРАТИ", 64,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, -140f), new Vector2(520f, 150f));
+            Button quit = CreateButton("QuitButton", dim.rectTransform, KenneyButton("grey"), "Вихід", 40,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, -300f), new Vector2(320f, 100f));
+
+            Text credits = CreateText("Credits", dim.rectTransform,
+                "Графіка й звуки: Kenney.nl  •  Музика: RandomMind  (CC0)", 26,
+                new Color(1f, 1f, 1f, 0.5f), TextAnchor.MiddleCenter);
+            Anchor(credits.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 450f), new Vector2(1000f, 40f));
+
+            SetField(menu, "game", game);
+            SetField(menu, "panel", dim.gameObject);
+            SetField(menu, "playButton", play);
+            SetField(menu, "quitButton", quit);
+            SetList(menu, "difficultyButtons", difficultyButtons);
+            SetField(menu, "difficultyHint", hint);
+        }
+
+        /// <summary>Кнопка з 9-slice спрайтом і підписом.</summary>
+        private static Button CreateButton(string name, RectTransform parent, Sprite sprite, string label, int fontSize,
+            Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            Image image = CreateImage(name, parent, sprite != null ? sprite : rounded, Color.white);
+            Anchor(image.rectTransform, anchor, position, size);
+            image.raycastTarget = true;
+
+            var button = image.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+
+            // На світлих кнопках (сіра, жовта) — темний текст, на решті — білий.
+            bool lightButton = sprite != null && (sprite.name.Contains("grey") || sprite.name.Contains("yellow"));
+            Color textColor = lightButton ? new Color(0.22f, 0.2f, 0.18f) : Color.white;
+            Text text = CreateText("Label", image.rectTransform, label, fontSize, textColor, TextAnchor.MiddleCenter);
+            Stretch(text.rectTransform);
+            text.rectTransform.offsetMin = new Vector2(0f, 6f); // трохи вище через «глибину» кнопки
+            if (!lightButton)
+                text.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.45f);
+            return button;
         }
 
         private static void CreateEventSystem()

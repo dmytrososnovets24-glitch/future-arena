@@ -29,6 +29,7 @@ namespace ArcaneTowers
         public void SelectSlot(int slot)
         {
             SelectedSlot = SelectedSlot == slot ? -1 : slot; // повторний вибір — скасування
+            GameEvents.RaiseCardSelected(SelectedSlot);
         }
 
         public void ClearSelection() => SelectedSlot = -1;
@@ -69,7 +70,10 @@ namespace ArcaneTowers
             Vector2 point = MouseWorldPosition(mouse);
             CardData card = SelectedCard;
 
-            switch (player.TryPlay(SelectedSlot, point))
+            PlayResult result = player.TryPlay(SelectedSlot, point);
+            if (result != PlayResult.Success) GameEvents.RaisePlayRejected(result);
+
+            switch (result)
             {
                 case PlayResult.Success:
                     ClearSelection();

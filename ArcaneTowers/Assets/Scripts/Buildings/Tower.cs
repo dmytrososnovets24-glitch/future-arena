@@ -63,6 +63,7 @@ namespace ArcaneTowers
             Vector3 origin = firePoint != null ? firePoint.position : transform.position;
             Projectile projectile = Instantiate(data.projectilePrefab, origin, Quaternion.identity);
             projectile.Launch(target, data.damage, data.projectileSpeed);
+            GameEvents.RaiseTowerFired(this);
         }
 
         private void OnDied(Health _)
