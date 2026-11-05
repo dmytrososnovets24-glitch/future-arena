@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5437a8f5a1589594ca06962b6ed8b524, type: 3}
+  m_Name: SideTower
+  m_EditorClassIdentifier: ArcaneTowers::ArcaneTowers.TowerData
+  maxHp: 1500
+  bodyRadius: 1
+  attackRange: 7
+  damage: 55
+  attackInterval: 0.8
+  projectileSpeed: 14
+  projectilePrefab: {fileID: 4787308669704201706, guid: be2537645d61a6b4da0713df93a5a54d, type: 3}
+  targets: 3
