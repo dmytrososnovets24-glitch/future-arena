@@ -11,9 +11,12 @@ namespace ArcaneTowers
     {
         public static event Action<Unit> UnitSpawned;
         public static event Action<Tower> TowerDestroyed;
+        public static event Action<Team, CardData, Vector2> CardPlayed;
 
         public static void RaiseUnitSpawned(Unit unit) => UnitSpawned?.Invoke(unit);
         public static void RaiseTowerDestroyed(Tower tower) => TowerDestroyed?.Invoke(tower);
+        public static void RaiseCardPlayed(Team team, CardData card, Vector2 position) =>
+            CardPlayed?.Invoke(team, card, position);
 
         // Очищаємо підписки при кожному запуску гри (на випадок вимкненого Domain Reload).
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -21,6 +24,7 @@ namespace ArcaneTowers
         {
             UnitSpawned = null;
             TowerDestroyed = null;
+            CardPlayed = null;
         }
     }
 }

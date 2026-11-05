@@ -47,8 +47,9 @@ namespace ArcaneTowers
 
         private void LateUpdate()
         {
-            // Хто нижче на екрані — малюється поверх (ефект глибини).
-            body.sortingOrder = 100 - Mathf.RoundToInt(transform.position.y * 10f);
+            // Хто нижче на екрані — малюється поверх (ефект глибини). Повітряні — над наземними.
+            int layerBase = Data.layer == UnitLayer.Air ? 400 : 200;
+            body.sortingOrder = layerBase - Mathf.RoundToInt(transform.position.y * 5f);
         }
 
         private void OnDied(Health _)

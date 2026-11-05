@@ -22,5 +22,9 @@ namespace ArcaneTowers
 
         /// <summary>X-координати мостів.</summary>
         public static readonly float[] BridgeXs = { -LaneX, LaneX };
+
+        /// <summary>Чи лежить точка в межах арени.</summary>
+        public static bool Contains(UnityEngine.Vector2 point) =>
+            UnityEngine.Mathf.Abs(point.x) <= Width * 0.5f && UnityEngine.Mathf.Abs(point.y) <= Height * 0.5f;
     }
 }

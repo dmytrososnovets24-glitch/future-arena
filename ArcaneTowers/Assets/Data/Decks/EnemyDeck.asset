@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2cb8fa5e432a78408c581abb19af270, type: 3}
+  m_Name: EnemyDeck
+  m_EditorClassIdentifier: ArcaneTowers::ArcaneTowers.DeckData
+  cards:
+  - {fileID: 11400000, guid: 7d04745e840437c47987444f97c3394e, type: 2}
+  - {fileID: 11400000, guid: 63c0353ef63c6294b877eba9f18327cf, type: 2}
+  - {fileID: 11400000, guid: dbab471ef25b6154994de28c922caa59, type: 2}
+  - {fileID: 11400000, guid: f6c4ed70f9da7df4d9685a5c606aa1bd, type: 2}
+  - {fileID: 11400000, guid: 82c9ad05d5d649048832459d91eedca8, type: 2}
+  - {fileID: 11400000, guid: f6a35791a5274424584c96e5ea6e99bc, type: 2}

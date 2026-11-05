@@ -9,7 +9,7 @@ namespace ArcaneTowers.EditorTools
 {
     /// <summary>
     /// Збирає ігрову сцену Main.unity однією командою: меню Tools → Arcane Towers → Build Scene.
-    /// Створює тимчасові спрайти, ассети даних (якщо їх ще немає), префаби, арену, дороги й башти.
+    /// Створює тимчасові спрайти, ассети даних (якщо їх ще немає), префаби, арену, башти, системи та UI.
     /// Сцену можна перезібрати будь-коли — ассети з балансом при цьому не перезаписуються.
     /// </summary>
     public static class SceneBuilder
@@ -17,6 +17,7 @@ namespace ArcaneTowers.EditorTools
         private const string ArtFolder = "Assets/Art/Placeholder";
         private const string DataFolder = "Assets/Data";
         private const string PrefabFolder = "Assets/Prefabs";
+        private const string UnitPrefabPath = PrefabFolder + "/Units/Unit.prefab";
         public const string ScenePath = "Assets/Scenes/Main.unity";
 
         // Порядок малювання шарів (чим більше, тим вище).
@@ -25,75 +26,208 @@ namespace ArcaneTowers.EditorTools
         private const int OrderRoad = -12;
         private const int OrderRiver = -10;
         private const int OrderBridge = -8;
+        private const int OrderPlacementHighlight = -5;
         private const int OrderBuilding = 0;
+        private const int OrderCursor = 450;
         private const int OrderProjectile = 500;
         private const int OrderHealthBar = 600;
 
-        private static Sprite square;
-        private static Sprite circle;
+        // Камера: уся арена + місце під панель карт знизу.
+        private const float CameraSize = 22f;
+        private const float CameraY = -3.5f;
+
+        internal static Sprite Square { get; private set; }
+        internal static Sprite Circle { get; private set; }
+        private static Sprite triangle;
+        private static Sprite diamond;
+
+        /// <summary>Усі ассети даних, потрібні сцені.</summary>
+        private class GameData
+        {
+            public TowerData Fortress, SideTower;
+            public UnitData Warrior, Archer, Golem, Drone;
+            public DeckData PlayerDeck, EnemyDeck;
+        }
 
         [MenuItem("Tools/Arcane Towers/Build Scene")]
         public static void BuildAll()
         {
-            square = SaveSprite($"{ArtFolder}/Square.png", MakeSquareTexture(64), 64);
-            circle = SaveSprite($"{ArtFolder}/Circle.png", MakeCircleTexture(128), 128);
+            // Сцену створюємо ПЕРШОЮ: NewScene вивантажує ассети з пам'яті,
+            // і посилання на щойно створені дані стали б порожніми.
+            EnsureFolder("Assets/Scenes");
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            Projectile towerBolt = BuildProjectilePrefab("TowerBolt", new Color(1f, 0.85f, 0.4f), 0.35f);
+            CreateSprites();
+            GameData data = CreateGameData();
+            BuildUnitPrefab();
+            AssetDatabase.SaveAssets();
 
-            TowerData fortressData = LoadOrCreate<TowerData>($"{DataFolder}/Towers/Fortress.asset", d =>
+            BuildScene(scene, data);
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Arcane Towers] Сцену зібрано: " + ScenePath);
+        }
+
+        // ---------- Спрайти й дані ----------
+
+        private static void CreateSprites()
+        {
+            Square = SaveSprite($"{ArtFolder}/Square.png", MakeSquareTexture(64), 64);
+            Circle = SaveSprite($"{ArtFolder}/Circle.png", MakeCircleTexture(128), 128);
+            triangle = SaveSprite($"{ArtFolder}/Triangle.png", MakeTriangleTexture(128), 128);
+            diamond = SaveSprite($"{ArtFolder}/Diamond.png", MakeDiamondTexture(128), 128);
+        }
+
+        private static GameData CreateGameData()
+        {
+            var data = new GameData();
+
+            Projectile towerBolt = BuildProjectilePrefab("TowerBolt", Circle, new Color(1f, 0.85f, 0.4f), new Vector2(0.35f, 0.35f));
+            Projectile arrow = BuildProjectilePrefab("Arrow", Square, new Color(0.95f, 0.9f, 0.75f), new Vector2(0.55f, 0.1f));
+            Projectile droneBolt = BuildProjectilePrefab("DroneBolt", Circle, new Color(0.6f, 1f, 1f), new Vector2(0.25f, 0.25f));
+
+            // --- Споруди ---
+            data.Fortress = LoadOrCreate<TowerData>($"{DataFolder}/Towers/Fortress.asset", d =>
             {
                 d.maxHp = 3000f; d.bodyRadius = 1.5f;
                 d.attackRange = 7.5f; d.damage = 80f; d.attackInterval = 1f; d.projectileSpeed = 14f;
             });
-            TowerData sideTowerData = LoadOrCreate<TowerData>($"{DataFolder}/Towers/SideTower.asset", d =>
+            data.SideTower = LoadOrCreate<TowerData>($"{DataFolder}/Towers/SideTower.asset", d =>
             {
                 d.maxHp = 1500f; d.bodyRadius = 1f;
                 d.attackRange = 7f; d.damage = 55f; d.attackInterval = 0.8f; d.projectileSpeed = 14f;
             });
-            foreach (TowerData data in new[] { fortressData, sideTowerData })
+            foreach (TowerData tower in new[] { data.Fortress, data.SideTower })
             {
-                if (data.projectilePrefab == null) data.projectilePrefab = towerBolt;
-                EditorUtility.SetDirty(data);
+                if (tower.projectilePrefab == null) tower.projectilePrefab = towerBolt;
+                EditorUtility.SetDirty(tower);
             }
 
-            UnitData warrior = LoadOrCreate<UnitData>($"{DataFolder}/Units/Warrior.asset", d =>
+            // --- Юніти (розділ 6 завдання) ---
+            data.Warrior = LoadOrCreate<UnitData>($"{DataFolder}/Units/Warrior.asset", d =>
             {
                 d.displayName = "Воїн";
                 d.maxHp = 750f; d.bodyRadius = 0.4f;
                 d.damage = 95f; d.attackInterval = 1.1f; d.attackRange = 0.9f; d.detectRange = 5.5f;
                 d.moveSpeed = 1.3f;
                 d.layer = UnitLayer.Ground;
-                d.targets = TargetMask.Ground | TargetMask.Buildings;
-                d.color = new Color(0.85f, 0.85f, 0.85f);
-                d.visualScale = 0.8f;
+                d.targets = TargetMask.Ground | TargetMask.Buildings; // повітряних не б'є
+                d.color = new Color(0.85f, 0.85f, 0.85f); d.visualScale = 0.8f;
             });
-            if (warrior.sprite == null) warrior.sprite = circle;
-            EditorUtility.SetDirty(warrior);
+            data.Archer = LoadOrCreate<UnitData>($"{DataFolder}/Units/Archer.asset", d =>
+            {
+                d.displayName = "Лучник";
+                d.maxHp = 320f; d.bodyRadius = 0.35f;
+                d.damage = 60f; d.attackInterval = 1f; d.attackRange = 5f; d.detectRange = 6f;
+                d.moveSpeed = 1.2f;
+                d.layer = UnitLayer.Ground;
+                d.targets = TargetMask.All; // і наземні, і повітряні
+                d.projectileSpeed = 12f;
+                d.color = new Color(0.55f, 0.95f, 0.55f); d.visualScale = 0.75f;
+            });
+            data.Golem = LoadOrCreate<UnitData>($"{DataFolder}/Units/Golem.asset", d =>
+            {
+                d.displayName = "Голем";
+                d.maxHp = 2600f; d.bodyRadius = 0.65f;
+                d.damage = 160f; d.attackInterval = 1.6f; d.attackRange = 1f; d.detectRange = 7f;
+                d.moveSpeed = 0.7f;
+                d.layer = UnitLayer.Ground;
+                d.targets = TargetMask.Buildings; // лише будівлі
+                d.color = new Color(0.65f, 0.5f, 0.35f); d.visualScale = 1.3f;
+            });
+            data.Drone = LoadOrCreate<UnitData>($"{DataFolder}/Units/Drone.asset", d =>
+            {
+                d.displayName = "Дрон";
+                d.maxHp = 380f; d.bodyRadius = 0.35f;
+                d.damage = 75f; d.attackInterval = 0.9f; d.attackRange = 2.5f; d.detectRange = 5.5f;
+                d.moveSpeed = 1.8f;
+                d.layer = UnitLayer.Air; // літає: воїни й голем його не атакують
+                d.targets = TargetMask.Ground | TargetMask.Buildings;
+                d.projectileSpeed = 12f;
+                d.color = new Color(0.4f, 0.95f, 1f); d.visualScale = 0.8f;
+            });
 
-            BuildUnitPrefab();
+            AssignIfMissing(data.Warrior, Circle, null);
+            AssignIfMissing(data.Archer, triangle, arrow);
+            AssignIfMissing(data.Golem, Square, null);
+            AssignIfMissing(data.Drone, diamond, droneBolt);
 
-            BuildScene(fortressData, sideTowerData, warrior);
+            // --- Карти ---
+            var warriorCard = UnitCard("Warrior", data.Warrior, 3, "Ближній бій, середні HP. Атакує наземні цілі й споруди.");
+            var archerCard = UnitCard("Archer", data.Archer, 3, "Стріляє здалеку. Б'є наземні та повітряні цілі.");
+            var golemCard = UnitCard("Golem", data.Golem, 5, "Дуже міцний. Атакує лише споруди.");
+            var droneCard = UnitCard("Drone", data.Drone, 4, "Літає, мало HP. Воїни й голем його не дістають.");
 
-            AssetDatabase.SaveAssets();
-            Debug.Log("[Arcane Towers] Сцену зібрано: " + ScenePath);
+            var fireball = LoadOrCreate<FireballCardData>($"{DataFolder}/Cards/Fireball.asset", c =>
+            {
+                c.displayName = "Вогняна куля"; c.cost = 4;
+                c.description = "Шкода по області. По спорудах — 35 %.";
+                c.radius = 2.5f; c.damage = 420f; c.buildingDamageFactor = 0.35f; c.travelTime = 0.6f;
+                c.color = new Color(1f, 0.55f, 0.2f);
+                c.effectColor = new Color(1f, 0.5f, 0.15f, 0.85f);
+            });
+            var heal = LoadOrCreate<HealCardData>($"{DataFolder}/Cards/Heal.asset", c =>
+            {
+                c.displayName = "Лікування"; c.cost = 3;
+                c.description = "Відновлює HP своїм військам у зоні протягом 3 с.";
+                c.radius = 3f; c.totalHeal = 450f; c.duration = 3f; c.tickInterval = 0.5f;
+                c.color = new Color(0.45f, 1f, 0.55f);
+                c.effectColor = new Color(0.4f, 1f, 0.5f, 0.3f);
+            });
+            foreach (SpellCardData spell in new SpellCardData[] { fireball, heal })
+            {
+                if (spell.icon == null) spell.icon = Circle;
+                if (spell.effectSprite == null) spell.effectSprite = Circle;
+                EditorUtility.SetDirty(spell);
+            }
+
+            // --- Колоди (6 карт: 4 війська + 2 заклинання) ---
+            var allCards = new List<CardData> { warriorCard, archerCard, golemCard, droneCard, fireball, heal };
+            data.PlayerDeck = LoadOrCreate<DeckData>($"{DataFolder}/Decks/PlayerDeck.asset", d => d.cards = new List<CardData>(allCards));
+            data.EnemyDeck = LoadOrCreate<DeckData>($"{DataFolder}/Decks/EnemyDeck.asset", d => d.cards = new List<CardData>(allCards));
+
+            return data;
+        }
+
+        private static void AssignIfMissing(UnitData unit, Sprite sprite, Projectile projectile)
+        {
+            if (unit.sprite == null) unit.sprite = sprite;
+            if (unit.projectilePrefab == null && projectile != null) unit.projectilePrefab = projectile;
+            EditorUtility.SetDirty(unit);
+        }
+
+        private static UnitCardData UnitCard(string fileName, UnitData unit, int cost, string description)
+        {
+            var card = LoadOrCreate<UnitCardData>($"{DataFolder}/Cards/{fileName}.asset", c =>
+            {
+                c.displayName = unit.displayName;
+                c.unit = unit;
+                c.cost = cost;
+                c.description = description;
+                c.color = unit.color;
+            });
+            if (card.icon == null) card.icon = unit.sprite;
+            EditorUtility.SetDirty(card);
+            return card;
         }
 
         // ---------- Префаби ----------
 
-        private static Projectile BuildProjectilePrefab(string prefabName, Color color, float size)
+        private static Projectile BuildProjectilePrefab(string prefabName, Sprite sprite, Color color, Vector2 size)
         {
             var root = new GameObject(prefabName);
-            var renderer = root.AddComponent<SpriteRenderer>();
-            renderer.sprite = circle;
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(root.transform, false);
+            visual.transform.localScale = new Vector3(size.x, size.y, 1f);
+
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
             renderer.color = color;
             renderer.sortingOrder = OrderProjectile;
-            root.transform.localScale = Vector3.one * size;
             root.AddComponent<Projectile>();
 
             return SavePrefab<Projectile>(root, $"{PrefabFolder}/Projectiles/{prefabName}.prefab");
         }
-
-        private const string UnitPrefabPath = PrefabFolder + "/Units/Unit.prefab";
 
         private static void BuildUnitPrefab()
         {
@@ -106,10 +240,10 @@ namespace ArcaneTowers.EditorTools
             var body = new GameObject("Body");
             body.transform.SetParent(root.transform, false);
             var bodyRenderer = body.AddComponent<SpriteRenderer>();
-            bodyRenderer.sprite = circle;
+            bodyRenderer.sprite = Circle;
             SetField(unit, "body", bodyRenderer);
 
-            CreateHealthBar(root.transform, root.GetComponent<Health>(), new Vector3(0f, 0.65f, 0f), 0.9f, false);
+            CreateHealthBar(root.transform, root.GetComponent<Health>(), new Vector3(0f, 0.75f, 0f), 0.9f, false, false);
 
             SavePrefab<Unit>(root, UnitPrefabPath);
         }
@@ -122,16 +256,17 @@ namespace ArcaneTowers.EditorTools
             return prefab.GetComponent<T>();
         }
 
-        private static void CreateHealthBar(Transform parent, Health health, Vector3 offset, float width, bool alwaysVisible)
+        private static void CreateHealthBar(Transform parent, Health health, Vector3 offset, float width,
+            bool alwaysVisible, bool withLabel)
         {
             var barRoot = new GameObject("HealthBar");
             barRoot.transform.SetParent(parent, false);
             barRoot.transform.localPosition = offset;
 
             SpriteRenderer background = CreateRect("Background", barRoot.transform, Vector2.zero,
-                new Vector2(width + 0.08f, 0.2f), new Color(0f, 0f, 0f, 0.65f), OrderHealthBar);
+                new Vector2(width + 0.08f, withLabel ? 0.5f : 0.2f), new Color(0f, 0f, 0f, 0.65f), OrderHealthBar);
             SpriteRenderer fill = CreateRect("Fill", barRoot.transform, Vector2.zero,
-                new Vector2(width, 0.12f), Color.white, OrderHealthBar + 1);
+                new Vector2(width, withLabel ? 0.4f : 0.12f), Color.white, OrderHealthBar + 1);
 
             HealthBar bar = barRoot.AddComponent<HealthBar>();
             SetField(bar, "health", health);
@@ -139,69 +274,131 @@ namespace ArcaneTowers.EditorTools
             SetField(bar, "fill", fill);
             SetField(bar, "width", width);
             SetField(bar, "alwaysVisible", alwaysVisible);
+
+            if (withLabel)
+            {
+                var labelObject = new GameObject("HpLabel");
+                labelObject.transform.SetParent(barRoot.transform, false);
+                labelObject.transform.localPosition = new Vector3(0f, 0.02f, 0f);
+
+                var label = labelObject.AddComponent<TextMesh>();
+                Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                label.font = font;
+                label.fontSize = 64;
+                label.characterSize = 0.07f;
+                label.anchor = TextAnchor.MiddleCenter;
+                label.alignment = TextAlignment.Center;
+                label.color = Color.white;
+                label.text = Mathf.CeilToInt(health.Max).ToString();
+
+                var meshRenderer = labelObject.GetComponent<MeshRenderer>();
+                meshRenderer.sharedMaterial = font.material;
+                meshRenderer.sortingOrder = OrderHealthBar + 2;
+
+                SetField(bar, "label", label);
+            }
         }
 
         // ---------- Сцена ----------
 
-        private static void BuildScene(TowerData fortressData, TowerData sideTowerData, UnitData warrior)
+        private static void BuildScene(UnityEngine.SceneManagement.Scene scene, GameData data)
         {
-            EnsureFolder("Assets/Scenes");
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-            // NewScene вивантажує невикористані ассети, тому префаб завантажуємо вже після неї.
             Unit unitPrefab = AssetDatabase.LoadAssetAtPath<Unit>(UnitPrefabPath);
 
-            CreateCamera();
+            Camera camera = CreateCamera();
             CreateGlobalLight();
 
             var arenaRoot = new GameObject("Arena");
             Arena arena = arenaRoot.AddComponent<Arena>();
             CreateArenaVisuals(arenaRoot.transform);
-
-            Lane leftLane = CreateLane(arenaRoot.transform, LaneSide.Left);
-            Lane rightLane = CreateLane(arenaRoot.transform, LaneSide.Right);
-            SetField(arena, "leftLane", leftLane);
-            SetField(arena, "rightLane", rightLane);
+            SetField(arena, "leftLane", CreateLane(arenaRoot.transform, LaneSide.Left));
+            SetField(arena, "rightLane", CreateLane(arenaRoot.transform, LaneSide.Right));
 
             var towersRoot = new GameObject("Towers").transform;
             foreach (Team team in new[] { Team.Player, Team.Enemy })
             {
                 float sign = team == Team.Player ? -1f : 1f;
-                CreateTower(towersRoot, team, TowerType.Fortress, LaneSide.Left, fortressData,
+                CreateTower(towersRoot, team, TowerType.Fortress, LaneSide.Left, data.Fortress,
                     new Vector2(0f, sign * ArenaLayout.FortressY), 3.2f);
-                CreateTower(towersRoot, team, TowerType.Side, LaneSide.Left, sideTowerData,
+                CreateTower(towersRoot, team, TowerType.Side, LaneSide.Left, data.SideTower,
                     new Vector2(-ArenaLayout.LaneX, sign * ArenaLayout.SideTowerY), 2.2f);
-                CreateTower(towersRoot, team, TowerType.Side, LaneSide.Right, sideTowerData,
+                CreateTower(towersRoot, team, TowerType.Side, LaneSide.Right, data.SideTower,
                     new Vector2(ArenaLayout.LaneX, sign * ArenaLayout.SideTowerY), 2.2f);
             }
 
             var unitsRoot = new GameObject("Units").transform;
 
+            // --- Системи матчу ---
             var systems = new GameObject("Systems");
+            MatchTimer timer = systems.AddComponent<MatchTimer>();
+
             UnitSpawner spawner = systems.AddComponent<UnitSpawner>();
             SetField(spawner, "unitPrefab", unitPrefab);
             SetField(spawner, "unitsRoot", unitsRoot);
 
+            CardPlayer playerSide = CreateSide("PlayerSide", Team.Player, data.PlayerDeck);
+            CreateSide("EnemySide", Team.Enemy, data.EnemyDeck);
+
+            // --- Керування гравця ---
+            var inputObject = new GameObject("PlayerInput");
+            PlayerInputController input = inputObject.AddComponent<PlayerInputController>();
+
+            SpriteRenderer highlight = CreateRect("PlacementHighlight", inputObject.transform,
+                new Vector2(0f, -(ArenaLayout.RiverHalfHeight + ArenaLayout.Height * 0.5f) * 0.5f),
+                new Vector2(ArenaLayout.Width, ArenaLayout.Height * 0.5f - ArenaLayout.RiverHalfHeight),
+                new Color(1f, 1f, 1f, 0.12f), OrderPlacementHighlight);
+            highlight.enabled = false;
+
+            SpriteRenderer cursor = CreateRect("CursorPreview", inputObject.transform, Vector2.zero,
+                Vector2.one, new Color(1f, 1f, 1f, 0.35f), OrderCursor);
+            cursor.sprite = Circle;
+            cursor.enabled = false;
+
+            UIManager ui = UiBuilder.Build(camera, timer, playerSide, input);
+
+            SetField(input, "player", playerSide);
+            SetField(input, "worldCamera", camera);
+            SetField(input, "ui", ui);
+            SetField(input, "placementHighlight", highlight);
+            SetField(input, "cursorPreview", cursor);
+
+            // --- Тимчасовий спавн ворогів (до появи ШІ) ---
             DebugSpawner debugSpawner = systems.AddComponent<DebugSpawner>();
-            SetField(debugSpawner, "unit", warrior);
+            SetList(debugSpawner, "units", new Object[] { data.Warrior, data.Archer, data.Golem, data.Drone });
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
 
-        private static void CreateCamera()
+        /// <summary>Сторона матчу: енергія + колода + CardPlayer.</summary>
+        private static CardPlayer CreateSide(string objectName, Team team, DeckData deck)
+        {
+            var side = new GameObject(objectName);
+            EnergySystem energy = side.AddComponent<EnergySystem>();
+            CardSystem cards = side.AddComponent<CardSystem>();
+            CardPlayer player = side.AddComponent<CardPlayer>();
+
+            SetField(cards, "deckData", deck);
+            SetField(player, "team", team);
+            SetField(player, "energy", energy);
+            SetField(player, "cards", cards);
+            return player;
+        }
+
+        private static Camera CreateCamera()
         {
             var cameraObject = new GameObject("Main Camera");
             cameraObject.tag = "MainCamera";
-            cameraObject.transform.position = new Vector3(0f, 0f, -10f);
+            cameraObject.transform.position = new Vector3(0f, CameraY, -10f);
 
             var camera = cameraObject.AddComponent<Camera>();
             camera.orthographic = true;
-            camera.orthographicSize = ArenaLayout.Height * 0.5f + 1f; // уся арена + невеликий відступ
+            camera.orthographicSize = CameraSize;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.08f, 0.09f, 0.14f);
 
             cameraObject.AddComponent<AudioListener>();
+            return camera;
         }
 
         private static void CreateGlobalLight()
@@ -279,7 +476,7 @@ namespace ArcaneTowers.EditorTools
 
                 SpriteRenderer joint = CreateRect($"RoadJoint_{i}", laneObject.transform, a,
                     new Vector2(roadWidth, roadWidth), roadColor, OrderRoad);
-                joint.sprite = circle;
+                joint.sprite = Circle;
             }
 
             return lane;
@@ -301,7 +498,7 @@ namespace ArcaneTowers.EditorTools
                 new Vector2(size, size), Color.Lerp(teamColor, Color.gray, 0.35f), OrderBuilding);
             SpriteRenderer crown = CreateRect("Crown", root.transform, Vector2.zero,
                 Vector2.one * size * 0.55f, Color.Lerp(teamColor, Color.white, 0.35f), OrderBuilding + 1);
-            crown.sprite = circle;
+            crown.sprite = Circle;
 
             SetField(tower, "team", team);
             SetField(tower, "type", type);
@@ -310,10 +507,14 @@ namespace ArcaneTowers.EditorTools
             SetField(tower, "body", body);
             SetField(tower, "firePoint", crown.transform);
 
-            CreateHealthBar(root.transform, health, new Vector3(0f, size * 0.5f + 0.45f, 0f), size, true);
+            // HP-бар з числом: над ворожими спорудами — зверху, над своїми — знизу (щоб не перекривати поле).
+            float barY = team == Team.Enemy ? size * 0.5f + 0.5f : -(size * 0.5f + 0.5f);
+            Health hp = health;
+            hp.Setup(team, UnitLayer.Building, data.maxHp, data.bodyRadius); // щоб підпис одразу показав правильне HP
+            CreateHealthBar(root.transform, hp, new Vector3(0f, barY, 0f), size, true, true);
         }
 
-        private static SpriteRenderer CreateRect(string objectName, Transform parent, Vector2 localPosition,
+        internal static SpriteRenderer CreateRect(string objectName, Transform parent, Vector2 localPosition,
             Vector2 size, Color color, int order)
         {
             var go = new GameObject(objectName);
@@ -322,7 +523,7 @@ namespace ArcaneTowers.EditorTools
             go.transform.localScale = new Vector3(size.x, size.y, 1f);
 
             var renderer = go.AddComponent<SpriteRenderer>();
-            renderer.sprite = square;
+            renderer.sprite = Square;
             renderer.color = color;
             renderer.sortingOrder = order;
             return renderer;

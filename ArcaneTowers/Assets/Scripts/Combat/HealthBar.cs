@@ -13,6 +13,8 @@ namespace ArcaneTowers
         [SerializeField] private SpriteRenderer fill;
         [SerializeField] private float width = 1f;
         [SerializeField] private bool alwaysVisible;
+        [Tooltip("Необов'язково: число HP (для башт)")]
+        [SerializeField] private TextMesh label;
 
         private float fillHeight;
 
@@ -46,6 +48,12 @@ namespace ArcaneTowers
             bool visible = fraction > 0f && (alwaysVisible || fraction < 1f);
             fill.enabled = visible;
             background.enabled = visible;
+
+            if (label != null)
+            {
+                label.text = Mathf.CeilToInt(health.Current).ToString();
+                label.gameObject.SetActive(visible);
+            }
         }
     }
 }
