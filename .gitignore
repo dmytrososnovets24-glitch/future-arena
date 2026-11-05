@@ -1,0 +1,41 @@
+# Unity: згенеровані папки (відтворюються автоматично при відкритті проєкту)
+ArcaneTowers/[Ll]ibrary/
+ArcaneTowers/[Tt]emp/
+ArcaneTowers/[Oo]bj/
+ArcaneTowers/[Bb]uild/
+ArcaneTowers/[Bb]uilds/
+ArcaneTowers/[Ll]ogs/
+ArcaneTowers/[Uu]ser[Ss]ettings/
+ArcaneTowers/[Mm]emoryCaptures/
+ArcaneTowers/[Rr]ecordings/
+
+# IDE-файли, які Unity генерує сама
+ArcaneTowers/.vs/
+ArcaneTowers/.vscode/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Результати тестів і логи збирання
+*.log
+TestResults*.xml
+
+# Збірки
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.exe
+
+# Системне
+.DS_Store
+Thumbs.db
