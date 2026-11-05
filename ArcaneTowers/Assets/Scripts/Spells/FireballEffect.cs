@@ -50,7 +50,11 @@ namespace ArcaneTowers
                 victim.TakeDamage(data.DamageFor(victim));
             }
 
-            FadingCircle.Spawn(data.effectSprite, target, data.effectColor, 0.5f, data.radius * 2f, 0.45f);
+            if (data.explosionFrames != null && data.explosionFrames.Length > 0)
+                SpriteSequence.Spawn(data.explosionFrames, target, data.radius * 2.4f, Color.white);
+            else
+                FadingCircle.Spawn(data.effectSprite, target, data.effectColor, 0.5f, data.radius * 2f, 0.45f);
+
             Destroy(gameObject);
         }
     }

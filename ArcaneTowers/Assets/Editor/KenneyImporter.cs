@@ -1,0 +1,39 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace ArcaneTowers.EditorTools
+{
+    /// <summary>
+    /// Автоматичні налаштування імпорту для графіки з Assets/Art/Kenney:
+    /// усе — спрайти без стиснення і без mip-map. Плитки арени можна «замощувати» (режим Tiled).
+    /// </summary>
+    public class KenneyImporter : AssetPostprocessor
+    {
+        private const string Root = "Assets/Art/Kenney/";
+
+        private void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith(Root)) return;
+
+            var importer = (TextureImporter)assetImporter;
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+
+            // FullRect потрібен для режиму Tiled (плитки) і дешевший для частинок.
+            var settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            settings.spriteMeshType = SpriteMeshType.FullRect;
+            importer.SetTextureSettings(settings);
+
+            bool isTile = assetPath.Contains("/Tile/");
+            // Плитка 128 px = 2 одиниці світу і повторюється без швів;
+            // решта: 128 px = 1 одиниця (юніти, споруди), частинки 512 px = 4 одиниці.
+            importer.spritePixelsPerUnit = isTile ? 64 : 128;
+            importer.wrapMode = isTile ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+        }
+    }
+}

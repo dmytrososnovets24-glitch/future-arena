@@ -16,11 +16,22 @@ MonoBehaviour:
   description: "\u0428\u043A\u043E\u0434\u0430 \u043F\u043E \u043E\u0431\u043B\u0430\u0441\u0442\u0456.
     \u041F\u043E \u0441\u043F\u043E\u0440\u0443\u0434\u0430\u0445 \u2014 35 %."
   cost: 4
-  icon: {fileID: 21300000, guid: 84c01131cc1002548b6bb6f3a6304477, type: 3}
-  color: {r: 1, g: 0.55, b: 0.2, a: 1}
+  icon: {fileID: 21300000, guid: 2fce21cdf9d14e94eaa4d683c82a9fd2, type: 3}
+  color: {r: 1, g: 0.6, b: 0.15, a: 1}
+  iconScale: 1.3
   radius: 2.5
-  effectSprite: {fileID: 21300000, guid: 84c01131cc1002548b6bb6f3a6304477, type: 3}
-  effectColor: {r: 1, g: 0.5, b: 0.15, a: 0.85}
+  effectSprite: {fileID: 21300000, guid: 44670e39a2ea3c744a1137ef2d5b7f4d, type: 3}
+  effectColor: {r: 1, g: 0.6, b: 0.25, a: 1}
   damage: 420
   buildingDamageFactor: 0.35
   travelTime: 0.6
+  explosionFrames:
+  - {fileID: 21300000, guid: 5d0b6022e785bc64d977f27495c443b6, type: 3}
+  - {fileID: 21300000, guid: 99656dfe3456bfb41b7be0fe4f9c4e96, type: 3}
+  - {fileID: 21300000, guid: b9d1fcee0e5213b418574708d51719c3, type: 3}
+  - {fileID: 21300000, guid: 1159c35d32240744889df0271e9758fb, type: 3}
+  - {fileID: 21300000, guid: 87047437b47ae374c99f0413aeab2dd8, type: 3}
+  - {fileID: 21300000, guid: c25ad907a4f6c6a469738dd485251134, type: 3}
+  - {fileID: 21300000, guid: cf64c9eac4aa319478eaee5aa36f585d, type: 3}
+  - {fileID: 21300000, guid: de6d4a8cdde992243b925f82e0e2cf67, type: 3}
+  - {fileID: 21300000, guid: c9b648e188bc2b248b642e0cdeec2db3, type: 3}

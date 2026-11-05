@@ -41,9 +41,18 @@ namespace ArcaneTowers
         public float projectileSpeed = 10f;
 
         [Header("Вигляд")]
+        [Tooltip("Спрайт юніта (для гравця, або для обох команд, якщо enemySprite не задано)")]
         public Sprite sprite;
+        [Tooltip("Окремий спрайт для ворога (наприклад, червона версія). Необов'язково")]
+        public Sprite enemySprite;
         public Color color = Color.white;
+        [Tooltip("Наскільки підфарбовувати спрайт кольором команди (0 — не підфарбовувати)")]
+        [Range(0f, 1f)] public float teamTint;
         public float visualScale = 0.8f;
+
+        /// <summary>Спрайт для конкретної команди.</summary>
+        public Sprite SpriteFor(Team team) =>
+            team == Team.Enemy && enemySprite != null ? enemySprite : sprite;
 
         public bool IsRanged => projectilePrefab != null;
     }

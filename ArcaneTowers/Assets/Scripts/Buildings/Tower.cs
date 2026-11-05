@@ -20,6 +20,10 @@ namespace ArcaneTowers
         [SerializeField] private TowerData data;
         [SerializeField] private SpriteRenderer body;
         [SerializeField] private Transform firePoint;
+        [Tooltip("Спрайт руїни після руйнування (необов'язково)")]
+        [SerializeField] private Sprite ruinSprite;
+        [Tooltip("Кадри хмари пилу при руйнуванні (необов'язково)")]
+        [SerializeField] private Sprite[] destroyEffectFrames;
 
         private Health health;
         private float cooldown;
@@ -63,20 +67,27 @@ namespace ArcaneTowers
 
         private void OnDied(Health _)
         {
-            // Руйнування: сіра «руїна» + хмара пилу. Детальніші ефекти — на етапі 4.
+            // Руйнування: замість споруди — руїна, плюс хмара пилу.
             if (body != null)
             {
-                body.color = new Color(0.35f, 0.35f, 0.35f);
-                body.transform.localScale *= 0.8f;
+                if (ruinSprite != null)
+                {
+                    body.sprite = ruinSprite;
+                    body.transform.localScale *= 0.75f;
+                }
+                else
+                {
+                    body.color = new Color(0.35f, 0.35f, 0.35f);
+                    body.transform.localScale *= 0.8f;
+                }
             }
 
             SpriteRenderer crown = firePoint != null ? firePoint.GetComponent<SpriteRenderer>() : null;
-            if (crown != null)
-            {
-                FadingCircle.Spawn(crown.sprite, transform.position, new Color(0.6f, 0.55f, 0.5f, 0.8f),
-                    data.bodyRadius, data.bodyRadius * 4f, 0.7f);
-                crown.enabled = false;
-            }
+            if (crown != null) crown.enabled = false;
+
+            if (destroyEffectFrames != null && destroyEffectFrames.Length > 0)
+                SpriteSequence.Spawn(destroyEffectFrames, transform.position, data.bodyRadius * 4f,
+                    new Color(0.85f, 0.8f, 0.72f, 0.9f), 14f);
 
             Debug.Log($"[Arcane Towers] Зруйновано: {name}");
             GameEvents.RaiseTowerDestroyed(this);

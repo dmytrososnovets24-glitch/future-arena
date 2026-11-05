@@ -81,45 +81,6 @@ namespace ArcaneTowers.EditorTools
             return texture;
         }
 
-        /// <summary>Трикутник вершиною вгору (тимчасовий спрайт лучника).</summary>
-        public static Texture2D MakeTriangleTexture(int size)
-        {
-            return MakeShapeTexture(size, (u, v) =>
-            {
-                // v: 0 — низ, 1 — верх; ширина трикутника лінійно зменшується догори.
-                float halfWidth = (1f - v) * 0.5f;
-                return v >= 0.05f && v <= 0.95f && Mathf.Abs(u - 0.5f) <= halfWidth * 0.95f;
-            });
-        }
-
-        /// <summary>Ромб (тимчасовий спрайт дрона).</summary>
-        public static Texture2D MakeDiamondTexture(int size)
-        {
-            return MakeShapeTexture(size, (u, v) => Mathf.Abs(u - 0.5f) + Mathf.Abs(v - 0.5f) <= 0.48f);
-        }
-
-        /// <summary>Фігура за функцією inside(u, v), де u, v ∈ [0, 1]; згладжування 4×4 семпли на піксель.</summary>
-        private static Texture2D MakeShapeTexture(int size, Func<float, float, bool> inside)
-        {
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            const int samples = 4;
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                int hits = 0;
-                for (int sy = 0; sy < samples; sy++)
-                for (int sx = 0; sx < samples; sx++)
-                {
-                    float u = (x + (sx + 0.5f) / samples) / size;
-                    float v = (y + (sy + 0.5f) / samples) / size;
-                    if (inside(u, v)) hits++;
-                }
-                texture.SetPixel(x, y, new Color(1f, 1f, 1f, hits / (float)(samples * samples)));
-            }
-            texture.Apply();
-            return texture;
-        }
-
         /// <summary>Записує значення в приватне серіалізоване поле компонента.</summary>
         public static void SetField(Object target, string fieldName, object value)
         {

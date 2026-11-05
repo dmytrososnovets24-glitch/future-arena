@@ -104,12 +104,12 @@ namespace ArcaneTowers.Tests
         }
 
         [UnityTest]
-        public IEnumerator Warrior_CannotHitDrone_ArcherCan()
+        public IEnumerator Warrior_CannotHitFireSpirit_MageCan()
         {
             Time.timeScale = 4f;
-            var droneData = Load<UnitData>("Assets/Data/Units/Drone.asset");
+            var droneData = Load<UnitData>("Assets/Data/Units/FireSpirit.asset");
             var warriorData = Load<UnitData>("Assets/Data/Units/Warrior.asset");
-            var archerData = Load<UnitData>("Assets/Data/Units/Archer.asset");
+            var archerData = Load<UnitData>("Assets/Data/Units/Mage.asset");
 
             // Дрон висить у центрі (поза радіусами башт) і не рухається.
             Unit drone = UnitSpawner.Instance.Spawn(droneData, Team.Enemy, new Vector2(0f, -3f));
@@ -117,12 +117,12 @@ namespace ArcaneTowers.Tests
 
             Unit warrior = UnitSpawner.Instance.Spawn(warriorData, Team.Player, new Vector2(0f, -4f));
             yield return Wait(2f);
-            Assert.AreEqual(drone.Health.Max, drone.Health.Current, 0.01f, "Воїн не атакує повітряні цілі");
+            Assert.AreEqual(drone.Health.Max, drone.Health.Current, 0.01f, "Воїн не атакує повітряні цілі (вогняного духа)");
             Assert.IsTrue(warrior.Combat.Target == null || warrior.Combat.Target.Layer != UnitLayer.Air);
 
             UnitSpawner.Instance.Spawn(archerData, Team.Player, new Vector2(0f, -5f));
             yield return Wait(3f);
-            Assert.Less(drone.Health.Current, drone.Health.Max, "Лучник має збивати дрон");
+            Assert.Less(drone.Health.Current, drone.Health.Max, "Маг має збивати вогняного духа");
         }
 
         [UnityTest]

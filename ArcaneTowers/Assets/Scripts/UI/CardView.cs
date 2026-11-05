@@ -28,6 +28,7 @@ namespace ArcaneTowers
         {
             icon.sprite = card.icon;
             icon.color = card.color;
+            icon.transform.localScale = Vector3.one * card.iconScale;
             nameText.text = card.displayName;
             costText.text = card.cost.ToString();
 

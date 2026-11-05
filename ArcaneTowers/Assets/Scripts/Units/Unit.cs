@@ -39,9 +39,17 @@ namespace ArcaneTowers
             Health.Setup(team, data.layer, data.maxHp, data.bodyRadius);
             Health.Died += OnDied;
 
-            if (data.sprite != null) body.sprite = data.sprite;
-            body.color = TeamColors.Tint(data.color, team);
+            Sprite sprite = data.SpriteFor(team);
+            if (sprite != null) body.sprite = sprite;
+            body.color = Color.Lerp(data.color, TeamColors.Get(team), data.teamTint);
             body.flipX = team == Team.Enemy; // вороги «дивляться» в інший бік
+
+            // Кільце під юнітом у кольорі команди — одразу видно, чий це юніт.
+            if (shadow != null)
+            {
+                Color ring = TeamColors.Get(team);
+                shadow.color = new Color(ring.r, ring.g, ring.b, 0.55f);
+            }
 
             // Повітряний юніт висить вище — піднімаємо і смужку HP.
             if (data.layer == UnitLayer.Air && healthBar != null)

@@ -81,16 +81,19 @@ namespace ArcaneTowers
                     ? "Ворожу фортецю зруйновано!"
                     : "Вашу фортецю зруйновано";
 
-            switch (result.Outcome)
-            {
-                case MatchOutcome.Draw:
-                    return "Час вийшов: рахунок рівний";
-                default:
-                    bool byTowers = result.DestroyedByPlayer != result.DestroyedByEnemy;
-                    return byTowers
-                        ? "Час вийшов: перемога за кількістю зруйнованих башт"
-                        : "Час вийшов: перемога за сумарним HP споруд";
-            }
+            if (result.Outcome == MatchOutcome.Draw)
+                return "Час вийшов: рахунок рівний";
+
+            bool won = result.Outcome == MatchOutcome.PlayerWin;
+            bool byTowers = result.DestroyedByPlayer != result.DestroyedByEnemy;
+            if (byTowers)
+                return won
+                    ? "Час вийшов: ви зруйнували більше башт"
+                    : "Час вийшов: суперник зруйнував більше башт";
+
+            return won
+                ? "Час вийшов: у ваших споруд більше HP"
+                : "Час вийшов: у споруд суперника більше HP";
         }
     }
 }

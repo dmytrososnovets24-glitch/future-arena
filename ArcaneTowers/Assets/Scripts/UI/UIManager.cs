@@ -107,6 +107,7 @@ namespace ArcaneTowers
             CardData next = deck.Next;
             nextCardIcon.sprite = next.icon;
             nextCardIcon.color = next.color;
+            nextCardIcon.transform.localScale = Vector3.one * next.iconScale;
         }
 
         private void UpdateHint()

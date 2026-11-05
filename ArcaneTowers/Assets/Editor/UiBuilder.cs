@@ -225,6 +225,8 @@ namespace ArcaneTowers.EditorTools
             Text buttonText = CreateText("Label", buttonImage.rectTransform, "Грати знову", 46, Color.white, TextAnchor.MiddleCenter);
             Stretch(buttonText.rectTransform);
 
+            dim.gameObject.SetActive(false); // показується лише в кінці матчу
+
             SetField(screen, "game", game);
             SetField(screen, "panel", dim.gameObject);
             SetField(screen, "titleText", title);

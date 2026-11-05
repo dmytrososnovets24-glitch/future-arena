@@ -12,6 +12,8 @@ namespace ArcaneTowers
         [Range(0f, 1f)] public float buildingDamageFactor = 0.35f;
         [Tooltip("Скільки секунд куля летить до цілі")]
         public float travelTime = 0.6f;
+        [Tooltip("Кадри анімації вибуху (необов'язково)")]
+        public Sprite[] explosionFrames;
 
         public override void Play(Vector2 position, Team team) => FireballEffect.Spawn(this, team, position);
 
