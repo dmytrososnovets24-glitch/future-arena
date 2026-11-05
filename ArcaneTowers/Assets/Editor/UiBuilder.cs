@@ -24,7 +24,8 @@ namespace ArcaneTowers.EditorTools
         private static Sprite rounded;
         private static Sprite knob;
 
-        public static UIManager Build(Camera camera, MatchTimer timer, CardPlayer player, PlayerInputController input)
+        public static UIManager Build(Camera camera, GameManager game, MatchTimer timer, CardPlayer player,
+            PlayerInputController input)
         {
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             rounded = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
@@ -115,6 +116,17 @@ namespace ArcaneTowers.EditorTools
             Anchor(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 450f), new Vector2(1000f, 60f));
             hint.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.8f);
 
+            // Великий відлік 3-2-1 по центру.
+            Text countdown = CreateText("CountdownText", root, "3", 200, Color.white, TextAnchor.MiddleCenter);
+            Anchor(countdown.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(800f, 260f));
+            var countdownOutline = countdown.gameObject.AddComponent<Outline>();
+            countdownOutline.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            countdownOutline.effectDistance = new Vector2(4f, -4f);
+
+            CreateResultScreen(root, game);
+
+            SetField(ui, "game", game);
+            SetField(ui, "countdownText", countdown);
             SetField(ui, "timer", timer);
             SetField(ui, "player", player);
             SetField(ui, "input", input);
@@ -173,6 +185,52 @@ namespace ArcaneTowers.EditorTools
             SetField(view, "selectionFrame", frame.gameObject);
             SetField(view, "canvasGroup", group);
             return view;
+        }
+
+        /// <summary>Екран результату: затемнення + панель із заголовком, підсумком і кнопкою Restart.</summary>
+        private static void CreateResultScreen(RectTransform root, GameManager game)
+        {
+            var screenObject = new GameObject("ResultScreen", typeof(RectTransform));
+            var screenRect = screenObject.GetComponent<RectTransform>();
+            screenRect.SetParent(root, false);
+            Stretch(screenRect);
+            ResultScreen screen = screenObject.AddComponent<ResultScreen>();
+
+            // Панель, яку показуємо в кінці матчу (на початку вимкнена).
+            Image dim = CreateImage("Panel", screenRect, null, new Color(0f, 0f, 0f, 0.65f));
+            Stretch(dim.rectTransform);
+            dim.raycastTarget = true; // блокує кліки по полю
+
+            RectTransform card = CreatePanel("Card", dim.rectTransform, rounded, PanelColor);
+            Anchor(card, new Vector2(0.5f, 0.5f), new Vector2(0f, 100f), new Vector2(900f, 640f));
+
+            Text title = CreateText("Title", card, "VICTORY", 130, Color.white, TextAnchor.MiddleCenter);
+            Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(880f, 160f));
+            var titleOutline = title.gameObject.AddComponent<Outline>();
+            titleOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
+            titleOutline.effectDistance = new Vector2(4f, -4f);
+
+            Text subtitle = CreateText("Subtitle", card, "", 38, Color.white, TextAnchor.MiddleCenter);
+            Anchor(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -235f), new Vector2(860f, 50f));
+
+            Text stats = CreateText("Stats", card, "", 32, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleCenter);
+            Anchor(stats.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -330f), new Vector2(860f, 100f));
+            stats.lineSpacing = 1.2f;
+
+            Image buttonImage = CreateImage("RestartButton", card, rounded, new Color(0.35f, 0.75f, 0.4f));
+            Anchor(buttonImage.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 100f), new Vector2(460f, 110f));
+            buttonImage.raycastTarget = true;
+            var button = buttonImage.gameObject.AddComponent<Button>();
+            button.targetGraphic = buttonImage;
+            Text buttonText = CreateText("Label", buttonImage.rectTransform, "Грати знову", 46, Color.white, TextAnchor.MiddleCenter);
+            Stretch(buttonText.rectTransform);
+
+            SetField(screen, "game", game);
+            SetField(screen, "panel", dim.gameObject);
+            SetField(screen, "titleText", title);
+            SetField(screen, "subtitleText", subtitle);
+            SetField(screen, "statsText", stats);
+            SetField(screen, "restartButton", button);
         }
 
         private static void CreateEventSystem()

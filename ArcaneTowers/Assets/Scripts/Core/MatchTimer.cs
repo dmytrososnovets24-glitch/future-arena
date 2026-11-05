@@ -38,6 +38,9 @@ namespace ArcaneTowers
 
         public void Stop() => IsRunning = false;
 
+        /// <summary>Встановити залишок часу (для тестів і налагодження).</summary>
+        public void SetRemaining(float seconds) => Remaining = Mathf.Clamp(seconds, 0f, duration);
+
         private void Update()
         {
             if (!IsRunning) return;

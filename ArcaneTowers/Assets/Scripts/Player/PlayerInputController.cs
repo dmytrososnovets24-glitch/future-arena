@@ -83,7 +83,8 @@ namespace ArcaneTowers
                         : "Військо можна ставити лише на своїй половині поля");
                     break;
                 case PlayResult.MatchNotRunning:
-                    ui.ShowHint("Матч не йде");
+                    bool countdown = GameManager.Instance != null && GameManager.Instance.State == MatchState.Countdown;
+                    ui.ShowHint(countdown ? "Зачекайте початку бою" : "Матч завершено");
                     break;
             }
         }

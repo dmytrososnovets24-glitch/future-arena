@@ -63,11 +63,19 @@ namespace ArcaneTowers
 
         private void OnDied(Health _)
         {
-            // Тимчасовий вигляд руйнування: сіра «руїна». Ефекти з'являться на етапі 4.
+            // Руйнування: сіра «руїна» + хмара пилу. Детальніші ефекти — на етапі 4.
             if (body != null)
             {
                 body.color = new Color(0.35f, 0.35f, 0.35f);
                 body.transform.localScale *= 0.8f;
+            }
+
+            SpriteRenderer crown = firePoint != null ? firePoint.GetComponent<SpriteRenderer>() : null;
+            if (crown != null)
+            {
+                FadingCircle.Spawn(crown.sprite, transform.position, new Color(0.6f, 0.55f, 0.5f, 0.8f),
+                    data.bodyRadius, data.bodyRadius * 4f, 0.7f);
+                crown.enabled = false;
             }
 
             Debug.Log($"[Arcane Towers] Зруйновано: {name}");

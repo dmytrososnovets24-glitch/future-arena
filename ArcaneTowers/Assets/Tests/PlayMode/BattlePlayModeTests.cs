@@ -20,12 +20,8 @@ namespace ArcaneTowers.Tests
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            SceneManager.LoadScene("Main");
-            yield return null;
-            yield return null;
-#if UNITY_EDITOR
-            warrior = UnityEditor.AssetDatabase.LoadAssetAtPath<UnitData>(WarriorPath);
-#endif
+            yield return TestScene.Load();
+            warrior = TestScene.Load<UnitData>(WarriorPath);
             Assert.IsNotNull(warrior, "Не знайдено " + WarriorPath + " — запустіть Tools → Arcane Towers → Build Scene");
             Time.timeScale = 4f;
         }

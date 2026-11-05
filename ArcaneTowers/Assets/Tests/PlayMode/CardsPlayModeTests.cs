@@ -15,33 +15,16 @@ namespace ArcaneTowers.Tests
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            SceneManager.LoadScene("Main");
-            yield return null;
-            yield return null;
-            player = Object.FindObjectsByType<CardPlayer>(FindObjectsSortMode.None).First(p => p.Team == Team.Player);
+            yield return TestScene.Load(disableAi: true, startMatch: true);
+            player = TestScene.Side(Team.Player);
         }
 
         [TearDown]
         public void TearDown() => Time.timeScale = 1f;
 
-        private static T Load<T>(string path) where T : Object
-        {
-#if UNITY_EDITOR
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<T>(path);
-#else
-            return null;
-#endif
-        }
+        private static T Load<T>(string path) where T : Object => TestScene.Load<T>(path);
 
-        private static IEnumerator Wait(float gameSeconds)
-        {
-            float elapsed = 0f;
-            while (elapsed < gameSeconds)
-            {
-                elapsed += Time.deltaTime;
-                yield return null;
-            }
-        }
+        private static IEnumerator Wait(float gameSeconds) => TestScene.Wait(gameSeconds);
 
         private static int UnitCount(Team team) =>
             Object.FindObjectsByType<Unit>(FindObjectsSortMode.None).Count(u => u.Team == team);

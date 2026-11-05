@@ -10,6 +10,7 @@ namespace ArcaneTowers
     public class UIManager : MonoBehaviour
     {
         [Header("Джерела даних")]
+        [SerializeField] private GameManager game;
         [SerializeField] private MatchTimer timer;
         [SerializeField] private CardPlayer player;
         [SerializeField] private PlayerInputController input;
@@ -17,6 +18,8 @@ namespace ArcaneTowers
         [Header("Таймер")]
         [SerializeField] private Text timerText;
         [SerializeField] private Text doubleEnergyText;
+        [Tooltip("Великий відлік 3-2-1 по центру екрана")]
+        [SerializeField] private Text countdownText;
 
         [Header("Енергія")]
         [SerializeField] private Image energyFill;
@@ -42,6 +45,7 @@ namespace ArcaneTowers
 
         private void Update()
         {
+            UpdateCountdown();
             UpdateTimer();
             UpdateEnergy();
             UpdateCards();
@@ -52,6 +56,28 @@ namespace ArcaneTowers
         {
             hintText.text = message;
             hintTimer = hintDuration;
+        }
+
+        private void UpdateCountdown()
+        {
+            if (game.State == MatchState.Countdown)
+            {
+                countdownText.enabled = true;
+                countdownText.text = Mathf.CeilToInt(game.CountdownRemaining).ToString();
+                // Кожна цифра «вистрибує» і зменшується.
+                float fraction = game.CountdownRemaining - Mathf.Floor(game.CountdownRemaining);
+                countdownText.transform.localScale = Vector3.one * (0.8f + fraction * 0.5f);
+            }
+            else if (game.State == MatchState.Playing && game.PlayingTime < 0.8f)
+            {
+                countdownText.enabled = true;
+                countdownText.text = "В бій!";
+                countdownText.transform.localScale = Vector3.one;
+            }
+            else
+            {
+                countdownText.enabled = false;
+            }
         }
 
         private void UpdateTimer()

@@ -237,13 +237,29 @@ namespace ArcaneTowers.EditorTools
             root.AddComponent<UnitCombat>();
             Unit unit = root.AddComponent<Unit>();
 
+            // Тінь під юнітом (для повітряних — помітно нижче за сам юніт).
+            var shadow = new GameObject("Shadow");
+            shadow.transform.SetParent(root.transform, false);
+            shadow.transform.localPosition = new Vector3(0f, -0.25f, 0f);
+            var shadowRenderer = shadow.AddComponent<SpriteRenderer>();
+            shadowRenderer.sprite = Circle;
+            shadowRenderer.color = new Color(0f, 0f, 0f, 0.3f);
+            SetField(unit, "shadow", shadowRenderer);
+
             var body = new GameObject("Body");
             body.transform.SetParent(root.transform, false);
             var bodyRenderer = body.AddComponent<SpriteRenderer>();
             bodyRenderer.sprite = Circle;
             SetField(unit, "body", bodyRenderer);
 
-            CreateHealthBar(root.transform, root.GetComponent<Health>(), new Vector3(0f, 0.75f, 0f), 0.9f, false, false);
+            GameObject healthBar = CreateHealthBar(root.transform, root.GetComponent<Health>(),
+                new Vector3(0f, 0.85f, 0f), 0.9f, false, false);
+            SetField(unit, "healthBar", healthBar);
+
+            UnitAnimator animator = root.AddComponent<UnitAnimator>();
+            SetField(animator, "bodyPivot", body.transform);
+            SetField(animator, "body", bodyRenderer);
+            SetField(animator, "shadow", shadowRenderer);
 
             SavePrefab<Unit>(root, UnitPrefabPath);
         }
@@ -256,7 +272,7 @@ namespace ArcaneTowers.EditorTools
             return prefab.GetComponent<T>();
         }
 
-        private static void CreateHealthBar(Transform parent, Health health, Vector3 offset, float width,
+        private static GameObject CreateHealthBar(Transform parent, Health health, Vector3 offset, float width,
             bool alwaysVisible, bool withLabel)
         {
             var barRoot = new GameObject("HealthBar");
@@ -297,6 +313,8 @@ namespace ArcaneTowers.EditorTools
 
                 SetField(bar, "label", label);
             }
+
+            return barRoot;
         }
 
         // ---------- Сцена ----------
@@ -331,13 +349,21 @@ namespace ArcaneTowers.EditorTools
             // --- Системи матчу ---
             var systems = new GameObject("Systems");
             MatchTimer timer = systems.AddComponent<MatchTimer>();
+            SetField(timer, "startOnAwake", false); // таймер запускає GameManager після відліку
+
+            GameManager game = systems.AddComponent<GameManager>();
+            SetField(game, "timer", timer);
 
             UnitSpawner spawner = systems.AddComponent<UnitSpawner>();
             SetField(spawner, "unitPrefab", unitPrefab);
             SetField(spawner, "unitsRoot", unitsRoot);
 
             CardPlayer playerSide = CreateSide("PlayerSide", Team.Player, data.PlayerDeck);
-            CreateSide("EnemySide", Team.Enemy, data.EnemyDeck);
+            CardPlayer enemySide = CreateSide("EnemySide", Team.Enemy, data.EnemyDeck);
+
+            // Комп'ютерний противник грає за ворожу сторону.
+            AIController ai = enemySide.gameObject.AddComponent<AIController>();
+            SetField(ai, "player", enemySide);
 
             // --- Керування гравця ---
             var inputObject = new GameObject("PlayerInput");
@@ -354,17 +380,13 @@ namespace ArcaneTowers.EditorTools
             cursor.sprite = Circle;
             cursor.enabled = false;
 
-            UIManager ui = UiBuilder.Build(camera, timer, playerSide, input);
+            UIManager ui = UiBuilder.Build(camera, game, timer, playerSide, input);
 
             SetField(input, "player", playerSide);
             SetField(input, "worldCamera", camera);
             SetField(input, "ui", ui);
             SetField(input, "placementHighlight", highlight);
             SetField(input, "cursorPreview", cursor);
-
-            // --- Тимчасовий спавн ворогів (до появи ШІ) ---
-            DebugSpawner debugSpawner = systems.AddComponent<DebugSpawner>();
-            SetList(debugSpawner, "units", new Object[] { data.Warrior, data.Archer, data.Golem, data.Drone });
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
