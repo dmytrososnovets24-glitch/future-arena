@@ -27,6 +27,9 @@ namespace ArcaneTowers
         private Tower[] towers;
 
         public MatchState State { get; private set; }
+
+        /// <summary>Гру зупинено (відкрито паузу/налаштування під час бою).</summary>
+        public bool IsPaused { get; private set; }
         public float CountdownRemaining { get; private set; }
         public MatchResult Result { get; private set; }
 
@@ -76,6 +79,17 @@ namespace ArcaneTowers
             if (State != MatchState.Menu) return;
             CountdownRemaining = countdownSeconds;
             State = MatchState.Countdown;
+        }
+
+        /// <summary>
+        /// Пауза під час відліку або бою: час гри зупиняється (Time.timeScale = 0),
+        /// тож юніти, таймер, енергія й ШІ завмирають.
+        /// </summary>
+        public void SetPaused(bool paused)
+        {
+            if (State != MatchState.Countdown && State != MatchState.Playing) return;
+            IsPaused = paused;
+            Time.timeScale = paused ? 0f : 1f;
         }
 
         /// <summary>Повернутися в головне меню (перезапуск сцени з меню).</summary>

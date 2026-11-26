@@ -130,7 +130,8 @@ namespace ArcaneTowers.EditorTools
             countdownOutline.effectDistance = new Vector2(4f, -4f);
 
             CreateResultScreen(root, game);
-            CreateMainMenu(root, game);
+            Button menuSettingsButton = CreateMainMenu(root, game);
+            CreateSettingsPanel(root, game, menuSettingsButton);
 
             SetField(ui, "game", game);
             SetField(ui, "countdownText", countdown);
@@ -240,8 +241,8 @@ namespace ArcaneTowers.EditorTools
             SetField(screen, "restartButton", button);
         }
 
-        /// <summary>Головне меню: назва, складність ШІ, «Грати», «Вихід».</summary>
-        private static void CreateMainMenu(RectTransform root, GameManager game)
+        /// <summary>Головне меню: назва, складність ШІ, «Грати», «Налаштування», «Вихід». Повертає кнопку налаштувань.</summary>
+        private static Button CreateMainMenu(RectTransform root, GameManager game)
         {
             var menuObject = new GameObject("MainMenu", typeof(RectTransform));
             var menuRect = menuObject.GetComponent<RectTransform>();
@@ -281,8 +282,10 @@ namespace ArcaneTowers.EditorTools
 
             Button play = CreateButton("PlayButton", dim.rectTransform, KenneyButton("yellow"), "ГРАТИ", 64,
                 new Vector2(0.5f, 0.5f), new Vector2(0f, -140f), new Vector2(520f, 150f));
+            Button settings = CreateButton("SettingsButton", dim.rectTransform, KenneyButton("blue"), "Налаштування", 40,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, -295f), new Vector2(420f, 100f));
             Button quit = CreateButton("QuitButton", dim.rectTransform, KenneyButton("grey"), "Вихід", 40,
-                new Vector2(0.5f, 0.5f), new Vector2(0f, -300f), new Vector2(320f, 100f));
+                new Vector2(0.5f, 0.5f), new Vector2(0f, -410f), new Vector2(320f, 100f));
 
             Text credits = CreateText("Credits", dim.rectTransform,
                 "Графіка й звуки: Kenney.nl  •  Музика: RandomMind  (CC0)", 26,
@@ -295,6 +298,109 @@ namespace ArcaneTowers.EditorTools
             SetField(menu, "quitButton", quit);
             SetList(menu, "difficultyButtons", difficultyButtons);
             SetField(menu, "difficultyHint", hint);
+            return settings;
+        }
+
+        /// <summary>Панель налаштувань звуку + кнопка паузи (II) у лівому верхньому куті під час бою.</summary>
+        private static void CreateSettingsPanel(RectTransform root, GameManager game, Button menuSettingsButton)
+        {
+            var settingsObject = new GameObject("SettingsPanel", typeof(RectTransform));
+            var settingsRect = settingsObject.GetComponent<RectTransform>();
+            settingsRect.SetParent(root, false);
+            Stretch(settingsRect);
+            SettingsPanel settings = settingsObject.AddComponent<SettingsPanel>();
+
+            // Кнопка паузи в бою (поза панеллю, щоб була видна, коли панель закрита).
+            Button pause = CreateButton("PauseButton", settingsRect, KenneyButton("grey"), "II", 44,
+                new Vector2(0f, 1f), new Vector2(75f, -55f), new Vector2(100f, 90f));
+
+            Image dim = CreateImage("Panel", settingsRect, null, new Color(0f, 0f, 0f, 0.7f));
+            Stretch(dim.rectTransform);
+            dim.raycastTarget = true;
+
+            RectTransform card = CreatePanel("Card", dim.rectTransform, rounded, PanelColor);
+            Anchor(card, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(880f, 820f));
+
+            Text title = CreateText("Title", card, "Налаштування", 72, new Color(1f, 0.85f, 0.35f), TextAnchor.MiddleCenter);
+            Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(840f, 100f));
+
+            // --- Музика ---
+            Text musicLabel = CreateText("MusicLabel", card, "Гучність музики", 40, Color.white, TextAnchor.MiddleLeft);
+            Anchor(musicLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(-110f, -190f), new Vector2(560f, 50f));
+            Text musicValue = CreateText("MusicValue", card, "100%", 40, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleRight);
+            Anchor(musicValue.rectTransform, new Vector2(0.5f, 1f), new Vector2(260f, -190f), new Vector2(200f, 50f));
+            Slider musicSlider = CreateSlider("MusicSlider", card, new Vector2(0f, -260f));
+            Button musicToggle = CreateButton("MusicToggle", card, KenneyButton("blue"), "Вимкнути музику", 36,
+                new Vector2(0.5f, 1f), new Vector2(0f, -360f), new Vector2(520f, 90f));
+
+            // --- Ефекти ---
+            Text effectsLabel = CreateText("EffectsLabel", card, "Гучність звуків", 40, Color.white, TextAnchor.MiddleLeft);
+            Anchor(effectsLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(-110f, -470f), new Vector2(560f, 50f));
+            Text effectsValue = CreateText("EffectsValue", card, "100%", 40, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleRight);
+            Anchor(effectsValue.rectTransform, new Vector2(0.5f, 1f), new Vector2(260f, -470f), new Vector2(200f, 50f));
+            Slider effectsSlider = CreateSlider("EffectsSlider", card, new Vector2(0f, -540f));
+
+            // --- Кнопки ---
+            Button close = CreateButton("CloseButton", card, KenneyButton("green"), "Продовжити", 42,
+                new Vector2(0.5f, 0f), new Vector2(-150f, 100f), new Vector2(380f, 110f));
+            Button exitToMenu = CreateButton("ExitToMenuButton", card, KenneyButton("grey"), "Меню", 42,
+                new Vector2(0.5f, 0f), new Vector2(225f, 100f), new Vector2(260f, 110f));
+
+            dim.gameObject.SetActive(false);
+
+            SetField(settings, "game", game);
+            SetField(settings, "panel", dim.gameObject);
+            SetField(settings, "titleText", title);
+            SetField(settings, "musicSlider", musicSlider);
+            SetField(settings, "musicValueText", musicValue);
+            SetField(settings, "musicToggleButton", musicToggle);
+            SetField(settings, "musicToggleText", musicToggle.GetComponentInChildren<Text>());
+            SetField(settings, "effectsSlider", effectsSlider);
+            SetField(settings, "effectsValueText", effectsValue);
+            SetField(settings, "closeButton", close);
+            SetField(settings, "pauseButton", pause);
+            SetField(settings, "menuSettingsButton", menuSettingsButton);
+            SetField(settings, "exitToMenuButton", exitToMenu);
+        }
+
+        /// <summary>Повзунок 0..1: фон, заповнення і «ручка».</summary>
+        private static Slider CreateSlider(string name, RectTransform parent, Vector2 position)
+        {
+            var sliderObject = new GameObject(name, typeof(RectTransform));
+            var rect = sliderObject.GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            Anchor(rect, new Vector2(0.5f, 1f), position, new Vector2(720f, 44f));
+
+            Image background = CreateImage("Background", rect, rounded, new Color(0f, 0f, 0f, 0.6f));
+            Stretch(background.rectTransform);
+
+            var fillArea = new GameObject("FillArea", typeof(RectTransform)).GetComponent<RectTransform>();
+            fillArea.SetParent(rect, false);
+            Stretch(fillArea, 6f);
+            Image fill = CreateImage("Fill", fillArea, rounded, EnergyColor);
+            fill.rectTransform.anchorMin = Vector2.zero;
+            fill.rectTransform.anchorMax = new Vector2(0f, 1f);
+            fill.rectTransform.sizeDelta = Vector2.zero;
+
+            var handleArea = new GameObject("HandleArea", typeof(RectTransform)).GetComponent<RectTransform>();
+            handleArea.SetParent(rect, false);
+            Stretch(handleArea);
+            handleArea.offsetMin = new Vector2(28f, 0f);
+            handleArea.offsetMax = new Vector2(-28f, 0f);
+            Image handle = CreateImage("Handle", handleArea, knob, Color.white);
+            handle.rectTransform.sizeDelta = new Vector2(64f, 64f);
+            handle.raycastTarget = true;
+
+            var slider = sliderObject.AddComponent<Slider>();
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.value = 1f;
+            background.raycastTarget = true; // клік по смузі теж пересуває повзунок
+            return slider;
         }
 
         /// <summary>Кнопка з 9-slice спрайтом і підписом.</summary>

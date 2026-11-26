@@ -25,6 +25,10 @@ namespace ArcaneTowers
         // Захист від «каші» звуків: один і той самий звук не частіше ніж раз на minInterval.
         private readonly Dictionary<AudioClip[], float> lastPlayed = new Dictionary<AudioClip[], float>();
 
+        // Налаштування гравця (кешуємо, щоб не читати PlayerPrefs на кожен звук).
+        private float musicSetting = 1f;
+        private float effectsSetting = 1f;
+
         private bool finalMinuteStarted;
         private int lastCountdownNumber = -1;
         private MatchState lastState;
@@ -48,6 +52,14 @@ namespace ArcaneTowers
             GameEvents.TowerDestroyed += OnTowerDestroyed;
             GameEvents.FireballExploded += OnFireballExploded;
             game.MatchEnded += OnMatchEnded;
+            AudioSettingsStore.Changed += ReadSettings;
+            ReadSettings();
+        }
+
+        private void ReadSettings()
+        {
+            musicSetting = AudioSettingsStore.EffectiveMusicVolume;
+            effectsSetting = AudioSettingsStore.EffectsVolume;
         }
 
         private void OnDisable()
@@ -62,6 +74,7 @@ namespace ArcaneTowers
             GameEvents.TowerDestroyed -= OnTowerDestroyed;
             GameEvents.FireballExploded -= OnFireballExploded;
             game.MatchEnded -= OnMatchEnded;
+            AudioSettingsStore.Changed -= ReadSettings;
         }
 
         private void Start()
@@ -97,9 +110,11 @@ namespace ArcaneTowers
                 PlayMusic(bank.finalMinuteMusic != null ? bank.finalMinuteMusic : bank.battleMusic);
             }
 
-            // Плавне перехресне згасання двох джерел (реальний час — працює і під час «слоу-мо»).
-            float target = game.State == MatchState.Ended ? bank.musicVolume * 0.3f : bank.musicVolume;
-            float step = Time.unscaledDeltaTime * bank.musicVolume / Mathf.Max(0.01f, musicFadeSeconds);
+            // Плавне перехресне згасання двох джерел (реальний час — працює і під час паузи та «слоу-мо»).
+            // Гучність = базова з SoundBank × налаштування гравця (0, якщо музику вимкнено).
+            float baseVolume = bank.musicVolume * musicSetting;
+            float target = game.State == MatchState.Ended ? baseVolume * 0.3f : baseVolume;
+            float step = Time.unscaledDeltaTime / Mathf.Max(0.01f, musicFadeSeconds);
             foreach (AudioSource source in new[] { musicA, musicB })
             {
                 float goal = source == activeMusic ? target : 0f;
@@ -190,8 +205,10 @@ namespace ArcaneTowers
             AudioSource source = sfx[nextVoice];
             nextVoice = (nextVoice + 1) % sfx.Count;
 
+            if (effectsSetting <= 0f) return;
+
             source.pitch = pitch;
-            source.PlayOneShot(clip, volume * bank.effectsVolume);
+            source.PlayOneShot(clip, volume * bank.effectsVolume * effectsSetting);
         }
 
         private AudioSource CreateSource(string sourceName, bool loop)
