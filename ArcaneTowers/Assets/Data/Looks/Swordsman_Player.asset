@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 180a5a5cab4408444adf2f4e0e668c68, type: 3}
+  m_Name: Swordsman_Player
+  m_EditorClassIdentifier: ArcaneTowers::ArcaneTowers.UnitLook
+  idle:
+    frames:
+    - {fileID: 21300000, guid: 8800e2eeb270804489bb95aee1b5e0e1, type: 3}
+    - {fileID: 21300000, guid: e76695729ed4acd48b750ba1a49b0a4f, type: 3}
+    - {fileID: 21300000, guid: 7949f049502ca054b8f80a4380f8e4b3, type: 3}
+    - {fileID: 21300000, guid: 44b855f5261e3de4e88231c7431f8db7, type: 3}
+    - {fileID: 21300000, guid: 76f16ada99abc254a8006ee106910fd1, type: 3}
+    - {fileID: 21300000, guid: 4a96b49852d62a2479c33bf971d01bec, type: 3}
+    - {fileID: 21300000, guid: 1829fdea08d2ad3408b97e27ec5fa39e, type: 3}
+    - {fileID: 21300000, guid: 39ce973805a4cd44395d04c748cb8734, type: 3}
+    - {fileID: 21300000, guid: ab0304c1c89081242a35d20e44ed3154, type: 3}
+    - {fileID: 21300000, guid: d587ed2e8ca7fa74bb875e6a7988318c, type: 3}
+    fps: 10
+  walk:
+    frames:
+    - {fileID: 21300000, guid: b71d35155d378ca4e90a9fa6b61adf78, type: 3}
+    - {fileID: 21300000, guid: 868c4560aecb319479fc6f4771c33462, type: 3}
+    - {fileID: 21300000, guid: be08f81bb8365b644a017bdd451654c9, type: 3}
+    - {fileID: 21300000, guid: 6a59cb6e5730d2b46952a86ab2af6949, type: 3}
+    - {fileID: 21300000, guid: 18f07964db51e414aba6fe4a6f7b02c6, type: 3}
+    - {fileID: 21300000, guid: 18f59b1564963c74ab5819168fea3455, type: 3}
+    - {fileID: 21300000, guid: bd01aeffceb1b5545a93e39139b4210b, type: 3}
+    - {fileID: 21300000, guid: dbaf353b757ee5c4ab997421f5e679b8, type: 3}
+    - {fileID: 21300000, guid: 92d7a6c2e8816ec429647fc97c61cb15, type: 3}
+    - {fileID: 21300000, guid: a2b205244f82026479a0e4f2756bcfc3, type: 3}
+    fps: 14
+  attack:
+    frames:
+    - {fileID: 21300000, guid: 8225e13d5e56c984fa86b5d42eef0fd3, type: 3}
+    - {fileID: 21300000, guid: 8e96d43ce8e43ce4f9405af97796ff55, type: 3}
+    - {fileID: 21300000, guid: 5dd4110dec485a447b2cd432c48a448a, type: 3}
+    - {fileID: 21300000, guid: e1d6608cd563ee240a022dea3452415f, type: 3}
+    - {fileID: 21300000, guid: aa3cd78cf6d0dff4f898c4a2198200f0, type: 3}
+    - {fileID: 21300000, guid: d153a0c419f2faa4d980c65f174d4ff2, type: 3}
+    - {fileID: 21300000, guid: 10f21e2c272a6cd44a0fe6f4176bcd32, type: 3}
+    - {fileID: 21300000, guid: 1f78f52fc9f3c764c9fbd759dcde6ab3, type: 3}
+    - {fileID: 21300000, guid: aae76ce9cf0eb384f9f93715bbb5a89c, type: 3}
+    - {fileID: 21300000, guid: aa33ae715b5e7bb40886316e026517e0, type: 3}
+    fps: 14
+  hurt:
+    frames:
+    - {fileID: 21300000, guid: d1dd451783f5f34479d55de169ba20d9, type: 3}
+    - {fileID: 21300000, guid: 7bc4a9bb65126494a9ceb1038e220af0, type: 3}
+    - {fileID: 21300000, guid: 6b9553ee080bd304caea79272931e752, type: 3}
+    - {fileID: 21300000, guid: 165f95d000875ab4785f23656e1949d4, type: 3}
+    - {fileID: 21300000, guid: 9bf77a30c21b46d49b3f14477944e51b, type: 3}
+    - {fileID: 21300000, guid: cc7a20a1c2a86804d94c1afcee286a11, type: 3}
+    - {fileID: 21300000, guid: 4a5d91ac5a1be7140a394c97c902ac88, type: 3}
+    - {fileID: 21300000, guid: 254b5899cd8005d4f81410add993d1cd, type: 3}
+    - {fileID: 21300000, guid: 430ed994f1e8e5040b805fe6d36e6f34, type: 3}
+    - {fileID: 21300000, guid: 040a2d763926efc4cafeced55c704955, type: 3}
+    fps: 16
+  grave: {fileID: 21300000, guid: f2d66b52ecb969146ba537a1318cf75b, type: 3}
+  facesRight: 1

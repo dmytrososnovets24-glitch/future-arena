@@ -338,6 +338,7 @@ GameObject:
   - component: {fileID: 2343260823059330448}
   - component: {fileID: 8138292285610053139}
   - component: {fileID: 2121112528950162515}
+  - component: {fileID: 910215864351253038}
   - component: {fileID: 7043238307570489740}
   m_Layer: 0
   m_Name: Unit
@@ -421,6 +422,19 @@ MonoBehaviour:
   body: {fileID: 1145676341094986641}
   shadow: {fileID: 8947215357609764025}
   healthBar: {fileID: 3637570528659735766}
+--- !u!114 &910215864351253038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7354444332506339448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 145cde469494ba24096845783da16794, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ArcaneTowers::ArcaneTowers.UnitSpriteAnimator
+  body: {fileID: 1145676341094986641}
 --- !u!114 &7043238307570489740
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -462,7 +476,7 @@ Transform:
   m_GameObject: {fileID: 7729339342346215731}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.3, z: 0}
+  m_LocalPosition: {x: 0, y: 0.02, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

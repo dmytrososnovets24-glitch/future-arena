@@ -24,8 +24,10 @@ MonoBehaviour:
   targets: 5
   projectilePrefab: {fileID: 0}
   projectileSpeed: 10
-  sprite: {fileID: 21300000, guid: 637d544b60f742b4285a0e0fed865b5f, type: 3}
-  enemySprite: {fileID: 21300000, guid: 236195b68da3b8e4887856582960dfd7, type: 3}
+  look: {fileID: 11400000, guid: 005695da30805c446b8e79677f9e3cc7, type: 2}
+  enemyLook: {fileID: 11400000, guid: 5324bfa96106767458941f0bc2737e64, type: 2}
+  sprite: {fileID: 21300000, guid: 8800e2eeb270804489bb95aee1b5e0e1, type: 3}
+  enemySprite: {fileID: 21300000, guid: a6383f4d8d3edff409cf2169673bd18c, type: 3}
   color: {r: 1, g: 1, b: 1, a: 1}
   teamTint: 0
-  visualScale: 3
+  visualScale: 1.7

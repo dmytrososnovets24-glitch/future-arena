@@ -11,6 +11,9 @@ namespace ArcaneTowers.EditorTools
     {
         private const string Root = "Assets/Art/Kenney/";
 
+        // Зміна версії змушує Unity переімпортувати текстури з новими налаштуваннями.
+        public override uint GetVersion() => 2;
+
         private void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(Root)) return;
@@ -21,7 +24,7 @@ namespace ArcaneTowers.EditorTools
             importer.alphaIsTransparency = true;
             importer.mipmapEnabled = false;
             importer.filterMode = FilterMode.Bilinear;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ; // якісне стиснення: менший розмір збірки
 
             // FullRect потрібен для режиму Tiled (плитки) і дешевший для частинок.
             var settings = new TextureImporterSettings();

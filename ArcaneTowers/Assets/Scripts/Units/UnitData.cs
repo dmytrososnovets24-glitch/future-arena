@@ -40,7 +40,13 @@ namespace ArcaneTowers
         public Projectile projectilePrefab;
         public float projectileSpeed = 10f;
 
-        [Header("Вигляд")]
+        [Header("Анімований вигляд (якщо задано — має перевагу над простим спрайтом)")]
+        [Tooltip("Анімації для гравця")]
+        public UnitLook look;
+        [Tooltip("Анімації для ворога (наприклад, перефарбовані в червоне)")]
+        public UnitLook enemyLook;
+
+        [Header("Простий вигляд")]
         [Tooltip("Спрайт юніта (для гравця, або для обох команд, якщо enemySprite не задано)")]
         public Sprite sprite;
         [Tooltip("Окремий спрайт для ворога (наприклад, червона версія). Необов'язково")]
@@ -53,6 +59,10 @@ namespace ArcaneTowers
         /// <summary>Спрайт для конкретної команди.</summary>
         public Sprite SpriteFor(Team team) =>
             team == Team.Enemy && enemySprite != null ? enemySprite : sprite;
+
+        /// <summary>Анімації для конкретної команди (null — анімацій немає).</summary>
+        public UnitLook LookFor(Team team) =>
+            team == Team.Enemy && enemyLook != null ? enemyLook : look;
 
         public bool IsRanged => projectilePrefab != null;
     }

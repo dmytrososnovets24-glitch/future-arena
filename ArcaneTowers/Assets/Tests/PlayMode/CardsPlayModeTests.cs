@@ -79,10 +79,10 @@ namespace ArcaneTowers.Tests
         }
 
         [UnityTest]
-        public IEnumerator Golem_IgnoresUnits_AttacksOnlyBuildings()
+        public IEnumerator Treant_IgnoresUnits_AttacksOnlyBuildings()
         {
             Time.timeScale = 4f;
-            var golemData = Load<UnitData>("Assets/Data/Units/Golem.asset");
+            var golemData = Load<UnitData>("Assets/Data/Units/Treant.asset");
             var warriorData = Load<UnitData>("Assets/Data/Units/Warrior.asset");
 
             Unit golem = UnitSpawner.Instance.Spawn(golemData, Team.Player, new Vector2(-5f, 3f));
@@ -94,22 +94,22 @@ namespace ArcaneTowers.Tests
             while (elapsed < 20f && tower.Health.Current >= tower.Health.Max)
             {
                 Health target = golem.Combat.Target;
-                if (target != null) Assert.AreEqual(UnitLayer.Building, target.Layer, "Голем не повинен цілитися в юнітів");
+                if (target != null) Assert.AreEqual(UnitLayer.Building, target.Layer, "Древень не повинен цілитися в юнітів");
                 elapsed += Time.deltaTime;
                 yield return null;
             }
 
-            Assert.Less(tower.Health.Current, tower.Health.Max, "Голем мав атакувати башту");
-            Assert.AreEqual(enemy.Health.Max, enemy.Health.Current, 0.01f, "Голем не б'є воїна");
+            Assert.Less(tower.Health.Current, tower.Health.Max, "Древень мав атакувати башту");
+            Assert.AreEqual(enemy.Health.Max, enemy.Health.Current, 0.01f, "Древень не б'є воїна");
         }
 
         [UnityTest]
-        public IEnumerator Warrior_CannotHitFireSpirit_MageCan()
+        public IEnumerator Warrior_CannotHitSorceress_ArcherCan()
         {
             Time.timeScale = 4f;
-            var droneData = Load<UnitData>("Assets/Data/Units/FireSpirit.asset");
+            var droneData = Load<UnitData>("Assets/Data/Units/Sorceress.asset");
             var warriorData = Load<UnitData>("Assets/Data/Units/Warrior.asset");
-            var archerData = Load<UnitData>("Assets/Data/Units/Mage.asset");
+            var archerData = Load<UnitData>("Assets/Data/Units/Archer.asset");
 
             // Дрон висить у центрі (поза радіусами башт) і не рухається.
             Unit drone = UnitSpawner.Instance.Spawn(droneData, Team.Enemy, new Vector2(0f, -3f));
@@ -117,12 +117,12 @@ namespace ArcaneTowers.Tests
 
             Unit warrior = UnitSpawner.Instance.Spawn(warriorData, Team.Player, new Vector2(0f, -4f));
             yield return Wait(2f);
-            Assert.AreEqual(drone.Health.Max, drone.Health.Current, 0.01f, "Воїн не атакує повітряні цілі (вогняного духа)");
+            Assert.AreEqual(drone.Health.Max, drone.Health.Current, 0.01f, "Воїн не атакує повітряні цілі (чарівницю)");
             Assert.IsTrue(warrior.Combat.Target == null || warrior.Combat.Target.Layer != UnitLayer.Air);
 
             UnitSpawner.Instance.Spawn(archerData, Team.Player, new Vector2(0f, -5f));
             yield return Wait(3f);
-            Assert.Less(drone.Health.Current, drone.Health.Max, "Маг має збивати вогняного духа");
+            Assert.Less(drone.Health.Current, drone.Health.Max, "Лучник має збивати чарівницю");
         }
 
         [UnityTest]
@@ -149,7 +149,7 @@ namespace ArcaneTowers.Tests
         public IEnumerator Heal_RestoresAlliesHp()
         {
             var heal = Load<HealCardData>("Assets/Data/Cards/Heal.asset");
-            var golemData = Load<UnitData>("Assets/Data/Units/Golem.asset");
+            var golemData = Load<UnitData>("Assets/Data/Units/Treant.asset");
 
             Unit ally = UnitSpawner.Instance.Spawn(golemData, Team.Player, new Vector2(0f, -5f));
             ally.Combat.enabled = false;

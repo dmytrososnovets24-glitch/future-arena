@@ -44,7 +44,7 @@ namespace ArcaneTowers.Tests
         [UnityTest, Explicit("Довга симуляція балансу — запускати окремо")]
         public IEnumerator SingleCardSpam_DoesNotDominate()
         {
-            string[] cards = { "Воїн", "Маг", "Голем", "Вогняний дух" };
+            string[] cards = { "Воїн", "Лучник", "Древень", "Чарівниця" };
             var wins = new Dictionary<string, int>();
             var report = new StringBuilder("[Arcane Towers] Баланс: одна карта проти покращеного ШІ\n");
 

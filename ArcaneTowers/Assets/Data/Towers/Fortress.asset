@@ -18,5 +18,5 @@ MonoBehaviour:
   damage: 80
   attackInterval: 1
   projectileSpeed: 14
-  projectilePrefab: {fileID: 4787308669704201706, guid: be2537645d61a6b4da0713df93a5a54d, type: 3}
+  projectilePrefab: {fileID: 2538553270169133683, guid: 154be566398a2604ca82b85c352b25c7, type: 3}
   targets: 3

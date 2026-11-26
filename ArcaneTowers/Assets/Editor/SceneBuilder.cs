@@ -48,7 +48,7 @@ namespace ArcaneTowers.EditorTools
         private class GameData
         {
             public TowerData Fortress, SideTower;
-            public UnitData Warrior, Mage, Golem, FireSpirit;
+            public UnitData Warrior, Archer, Treant, Sorceress;
             public DeckData PlayerDeck, EnemyDeck;
             public SoundBank Sounds;
         }
@@ -158,10 +158,12 @@ namespace ArcaneTowers.EditorTools
         {
             var data = new GameData();
 
-            // Снаряди: білі частинки Kenney, підфарбовані під кожного стрільця.
-            Projectile towerBolt = BuildProjectilePrefab("TowerBolt", ArtLibrary.Particle("star_06"), new Color(1f, 0.9f, 0.45f), 0.55f);
-            Projectile mageBolt = BuildProjectilePrefab("MageBolt", ArtLibrary.Particle("magic_04"), new Color(0.55f, 0.85f, 1f), 0.7f);
-            Projectile spiritBolt = BuildProjectilePrefab("SpiritBolt", ArtLibrary.Particle("flame_05"), new Color(1f, 0.6f, 0.2f), 0.5f);
+            // Снаряди: камінь для башт (CraftPix), стріла для лучника (малюється кодом),
+            // магічна куля для чарівниці (частинка Kenney, підфарбована).
+            Projectile towerRock = BuildProjectilePrefab("TowerRock", CraftPixLibrary.Stone(29), Color.white, 0.55f);
+            Sprite arrowSprite = SaveSprite($"{ArtFolder}/Arrow.png", MakeArrowTexture(), 256);
+            Projectile arrow = BuildProjectilePrefab("Arrow", arrowSprite, Color.white, 0.75f);
+            Projectile magicBolt = BuildProjectilePrefab("MagicBolt", ArtLibrary.Particle("magic_04"), new Color(0.55f, 0.95f, 1f), 0.8f);
 
             // --- Споруди ---
             data.Fortress = LoadOrCreate<TowerData>($"{DataFolder}/Towers/Fortress.asset", d =>
@@ -176,7 +178,7 @@ namespace ArcaneTowers.EditorTools
             });
             foreach (TowerData tower in new[] { data.Fortress, data.SideTower })
             {
-                tower.projectilePrefab = towerBolt;
+                tower.projectilePrefab = towerRock;
                 EditorUtility.SetDirty(tower);
             }
 
@@ -189,7 +191,7 @@ namespace ArcaneTowers.EditorTools
                 d.layer = UnitLayer.Ground;
                 d.targets = TargetMask.Ground | TargetMask.Buildings; // повітряних не б'є
             });
-            data.Mage = LoadOrCreate<UnitData>($"{DataFolder}/Units/Mage.asset", d =>
+            data.Archer = LoadOrCreate<UnitData>($"{DataFolder}/Units/Archer.asset", d =>
             {
                 d.maxHp = 320f; d.bodyRadius = 0.35f;
                 d.damage = 60f; d.attackInterval = 1f; d.attackRange = 5f; d.detectRange = 6f;
@@ -198,7 +200,7 @@ namespace ArcaneTowers.EditorTools
                 d.targets = TargetMask.All; // і наземні, і повітряні
                 d.projectileSpeed = 12f;
             });
-            data.Golem = LoadOrCreate<UnitData>($"{DataFolder}/Units/Golem.asset", d =>
+            data.Treant = LoadOrCreate<UnitData>($"{DataFolder}/Units/Treant.asset", d =>
             {
                 d.maxHp = 2600f; d.bodyRadius = 0.65f;
                 d.damage = 160f; d.attackInterval = 1.6f; d.attackRange = 1f; d.detectRange = 7f;
@@ -206,27 +208,27 @@ namespace ArcaneTowers.EditorTools
                 d.layer = UnitLayer.Ground;
                 d.targets = TargetMask.Buildings; // лише будівлі
             });
-            data.FireSpirit = LoadOrCreate<UnitData>($"{DataFolder}/Units/FireSpirit.asset", d =>
+            data.Sorceress = LoadOrCreate<UnitData>($"{DataFolder}/Units/Sorceress.asset", d =>
             {
                 d.maxHp = 380f; d.bodyRadius = 0.35f;
                 d.damage = 75f; d.attackInterval = 0.9f; d.attackRange = 2.5f; d.detectRange = 5.5f;
                 d.moveSpeed = 1.8f;
-                d.layer = UnitLayer.Air; // літає: воїни й голем його не атакують
+                d.layer = UnitLayer.Air; // левітує: воїни й древень її не атакують
                 d.targets = TargetMask.Ground | TargetMask.Buildings;
                 d.projectileSpeed = 12f;
             });
 
-            // --- Юніти: вигляд (сині фігурки — гравець, червоні — ворог) ---
-            SetUnitLook(data.Warrior, "Воїн", ArtLibrary.Unit(4), ArtLibrary.Unit(10), Color.white, 0f, 3f, null);
-            SetUnitLook(data.Mage, "Маг", ArtLibrary.Unit(2), ArtLibrary.Unit(8), Color.white, 0f, 3f, mageBolt);
-            SetUnitLook(data.Golem, "Голем", ArtLibrary.Environment(8), null, new Color(0.85f, 0.85f, 0.9f), 0.2f, 2.6f, null);
-            SetUnitLook(data.FireSpirit, "Вогняний дух", ArtLibrary.Environment(20), null, Color.white, 0.3f, 1.8f, spiritBolt);
+            // --- Юніти: вигляд (ельфи CraftPix; зелені — гравець, перефарбовані в червоне — ворог) ---
+            SetUnitLook(data.Warrior, "Воїн", "Swordsman", 1.7f, null);
+            SetUnitLook(data.Archer, "Лучник", "Archer", 1.65f, arrow);
+            SetUnitLook(data.Treant, "Древень", "Treant", 1.75f, null);
+            SetUnitLook(data.Sorceress, "Чарівниця", "Sorceress", 1.45f, magicBolt);
 
             // --- Карти ---
-            var warriorCard = UnitCard("Warrior", data.Warrior, 3, 2.2f, "Лицар зі щитом: ближній бій, середні HP. Б'є наземні цілі й споруди.");
-            var mageCard = UnitCard("Mage", data.Mage, 3, 2.2f, "Атакує магією здалеку. Б'є наземні та повітряні цілі.");
-            var golemCard = UnitCard("Golem", data.Golem, 5, 1.6f, "Кам'яний велетень: дуже міцний, атакує лише споруди.");
-            var spiritCard = UnitCard("FireSpirit", data.FireSpirit, 4, 1.9f, "Літає, мало HP. Воїни й голем його не дістають.");
+            var warriorCard = UnitCard("Warrior", data.Warrior, 3, 1.25f, "Ельф-мечник: ближній бій, середні HP. Б'є наземні цілі й споруди.");
+            var archerCard = UnitCard("Archer", data.Archer, 3, 1.7f, "Стріляє з лука здалеку. Б'є наземні та повітряні цілі.");
+            var treantCard = UnitCard("Treant", data.Treant, 5, 1.15f, "Ходяче дерево: дуже міцний, атакує лише споруди.");
+            var sorceressCard = UnitCard("Sorceress", data.Sorceress, 4, 1.3f, "Левітує над полем, мало HP. Воїни й древень її не дістають.");
 
             var fireball = LoadOrCreate<FireballCardData>($"{DataFolder}/Cards/Fireball.asset", c =>
             {
@@ -234,13 +236,17 @@ namespace ArcaneTowers.EditorTools
                 c.radius = 2.5f; c.damage = 420f; c.buildingDamageFactor = 0.35f; c.travelTime = 0.6f;
             });
             fireball.displayName = "Вогняна куля";
-            fireball.description = "Шкода по області. По спорудах — 35 %.";
-            fireball.icon = ArtLibrary.Particle("star_09");
-            fireball.iconScale = 1.3f;
-            fireball.color = new Color(1f, 0.6f, 0.15f);
-            fireball.effectSprite = ArtLibrary.Particle("circle_05");
-            fireball.effectColor = new Color(1f, 0.6f, 0.25f);
-            fireball.explosionFrames = ArtLibrary.SmokeFrames("Explosion", "explosion", 9);
+            fireball.description = "Палаюча брила: шкода по області. По спорудах — 35 %.";
+            fireball.icon = CraftPixLibrary.Stone(51);
+            fireball.iconScale = 1.1f;
+            fireball.color = Color.white;
+            fireball.effectSprite = CraftPixLibrary.Stone(51);
+            fireball.effectColor = Color.white;
+            fireball.explosionFrames = new[]
+            {
+                CraftPixLibrary.Stone(54), CraftPixLibrary.Stone(55), CraftPixLibrary.Stone(56),
+                CraftPixLibrary.Stone(57), CraftPixLibrary.Stone(58)
+            };
             EditorUtility.SetDirty(fireball);
 
             var heal = LoadOrCreate<HealCardData>($"{DataFolder}/Cards/Heal.asset", c =>
@@ -260,24 +266,41 @@ namespace ArcaneTowers.EditorTools
             data.Sounds = CreateSoundBank();
 
             // --- Колоди (6 карт: 4 війська + 2 заклинання) ---
-            var allCards = new List<CardData> { warriorCard, mageCard, golemCard, spiritCard, fireball, heal };
+            var allCards = new List<CardData> { warriorCard, archerCard, treantCard, sorceressCard, fireball, heal };
             data.PlayerDeck = LoadOrCreate<DeckData>($"{DataFolder}/Decks/PlayerDeck.asset", d => d.cards = new List<CardData>(allCards));
             data.EnemyDeck = LoadOrCreate<DeckData>($"{DataFolder}/Decks/EnemyDeck.asset", d => d.cards = new List<CardData>(allCards));
 
             return data;
         }
 
-        private static void SetUnitLook(UnitData unit, string displayName, Sprite sprite, Sprite enemySprite,
-            Color color, float teamTint, float scale, Projectile projectile)
+        /// <summary>Вигляд юніта: анімації ельфа для гравця і червона версія для ворога.</summary>
+        private static void SetUnitLook(UnitData unit, string displayName, string character, float scale, Projectile projectile)
         {
             unit.displayName = displayName;
-            unit.sprite = sprite;
-            unit.enemySprite = enemySprite;
-            unit.color = color;
-            unit.teamTint = teamTint;
+            unit.look = CreateLook(character, enemy: false);
+            unit.enemyLook = CreateLook(character, enemy: true);
+            unit.sprite = unit.look.Portrait;
+            unit.enemySprite = unit.enemyLook.Portrait;
+            unit.color = Color.white;
+            unit.teamTint = 0f;
             unit.visualScale = scale;
             unit.projectilePrefab = projectile;
             EditorUtility.SetDirty(unit);
+        }
+
+        /// <summary>Ассет UnitLook з кадрами idle / walk / attack / hurt і надгробком.</summary>
+        private static UnitLook CreateLook(string character, bool enemy)
+        {
+            string path = $"{DataFolder}/Looks/{character}_{(enemy ? "Enemy" : "Player")}.asset";
+            UnitLook look = LoadOrCreate<UnitLook>(path, l => { });
+            look.idle = new SpriteClip { frames = CraftPixLibrary.Frames(character, "idle", enemy), fps = 10f };
+            look.walk = new SpriteClip { frames = CraftPixLibrary.Frames(character, "walk", enemy), fps = 14f };
+            look.attack = new SpriteClip { frames = CraftPixLibrary.Frames(character, "attack", enemy), fps = 14f };
+            look.hurt = new SpriteClip { frames = CraftPixLibrary.Frames(character, "hurt", enemy), fps = 16f };
+            look.grave = CraftPixLibrary.Grave(character, enemy);
+            look.facesRight = true;
+            EditorUtility.SetDirty(look);
+            return look;
         }
 
         private static UnitCardData UnitCard(string fileName, UnitData unit, int cost, float iconScale, string description)
@@ -289,11 +312,38 @@ namespace ArcaneTowers.EditorTools
             });
             card.displayName = unit.displayName;
             card.description = description;
-            card.icon = unit.sprite;
+            card.icon = unit.look != null ? unit.look.Portrait : unit.sprite;
             card.iconScale = iconScale;
-            card.color = Color.Lerp(unit.color, TeamColors.Player, unit.teamTint);
+            card.color = Color.white;
             EditorUtility.SetDirty(card);
             return card;
+        }
+
+        /// <summary>Стріла: дерев'яне древко, сталевий наконечник і оперення (вістря праворуч).</summary>
+        private static Texture2D MakeArrowTexture()
+        {
+            const int width = 128, height = 24;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            var clear = new Color(0f, 0f, 0f, 0f);
+            var outline = new Color(0.12f, 0.08f, 0.05f, 1f);
+            var wood = new Color(0.62f, 0.42f, 0.22f, 1f);
+            var steel = new Color(0.78f, 0.8f, 0.84f, 1f);
+            var feather = new Color(0.92f, 0.9f, 0.82f, 1f);
+            int cy = height / 2;
+
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                int dy = Mathf.Abs(y - cy);
+                Color c = clear;
+                if (x >= 18 && x < 104 && dy <= 2) c = dy == 2 ? outline : wood;                 // древко
+                int tip = x - 104;                                                                // наконечник
+                if (tip >= 0 && tip < 22 && dy <= (22 - tip) * 7 / 22) c = dy == (22 - tip) * 7 / 22 ? outline : steel;
+                if (x >= 2 && x < 26 && dy >= 2 && dy <= 2 + (26 - x) / 3) c = feather;           // оперення
+                texture.SetPixel(x, y, c);
+            }
+            texture.Apply();
+            return texture;
         }
 
         // ---------- Префаби ----------
@@ -325,7 +375,7 @@ namespace ArcaneTowers.EditorTools
             // Кільце команди під юнітом (колір задається при появі юніта).
             var shadow = new GameObject("TeamRing");
             shadow.transform.SetParent(root.transform, false);
-            shadow.transform.localPosition = new Vector3(0f, -0.3f, 0f);
+            shadow.transform.localPosition = new Vector3(0f, 0.02f, 0f); // точка опори персонажа — біля ніг
             var shadowRenderer = shadow.AddComponent<SpriteRenderer>();
             shadowRenderer.sprite = Circle;
             shadowRenderer.color = new Color(0f, 0f, 0f, 0.3f);
@@ -340,6 +390,9 @@ namespace ArcaneTowers.EditorTools
             GameObject healthBar = CreateHealthBar(root.transform, root.GetComponent<Health>(),
                 new Vector3(0f, 1f, 0f), 0.9f, false, false);
             SetField(unit, "healthBar", healthBar);
+
+            UnitSpriteAnimator spriteAnimator = root.AddComponent<UnitSpriteAnimator>();
+            SetField(spriteAnimator, "body", bodyRenderer);
 
             UnitAnimator animator = root.AddComponent<UnitAnimator>();
             SetField(animator, "bodyPivot", body.transform);
@@ -422,31 +475,11 @@ namespace ArcaneTowers.EditorTools
             foreach (Team team in new[] { Team.Player, Team.Enemy })
             {
                 float sign = team == Team.Player ? -1f : 1f;
-                var fortressLook = new TowerLook
-                {
-                    Sprite = team == Team.Player ? ArtLibrary.BlueStructure(6) : ArtLibrary.Structure(6),
-                    Ruin = ArtLibrary.Environment(10),
-                    Scale = 4.1f,
-                    VisualOffsetY = -0.85f, // замок на полотні зміщений угору — центруємо
-                    Footprint = 3.6f,
-                    Dust = dust
-                };
-                var towerLook = new TowerLook
-                {
-                    Sprite = team == Team.Player ? ArtLibrary.BlueStructure(1) : ArtLibrary.Structure(1),
-                    Ruin = ArtLibrary.Environment(9),
-                    Scale = 4.2f,
-                    VisualOffsetY = 0.7f, // вежа на полотні зміщена вниз — центруємо
-                    Footprint = 2.4f,
-                    Dust = dust
-                };
-
-                CreateTower(towersRoot, team, TowerType.Fortress, LaneSide.Left, data.Fortress,
-                    new Vector2(0f, sign * ArenaLayout.FortressY), fortressLook);
-                CreateTower(towersRoot, team, TowerType.Side, LaneSide.Left, data.SideTower,
-                    new Vector2(-ArenaLayout.LaneX, sign * ArenaLayout.SideTowerY), towerLook);
-                CreateTower(towersRoot, team, TowerType.Side, LaneSide.Right, data.SideTower,
-                    new Vector2(ArenaLayout.LaneX, sign * ArenaLayout.SideTowerY), towerLook);
+                CreateFortress(towersRoot, team, data.Fortress, new Vector2(0f, sign * ArenaLayout.FortressY), dust);
+                CreateSideTower(towersRoot, team, LaneSide.Left, data.SideTower,
+                    new Vector2(-ArenaLayout.LaneX, sign * ArenaLayout.SideTowerY), dust);
+                CreateSideTower(towersRoot, team, LaneSide.Right, data.SideTower,
+                    new Vector2(ArenaLayout.LaneX, sign * ArenaLayout.SideTowerY), dust);
             }
 
             var unitsRoot = new GameObject("Units").transform;
@@ -538,7 +571,7 @@ namespace ArcaneTowers.EditorTools
             camera.orthographic = true;
             camera.orthographicSize = CameraSize;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.12f, 0.3f, 0.17f);
+            camera.backgroundColor = new Color(0.16f, 0.11f, 0.09f);
 
             cameraObject.AddComponent<AudioListener>();
             return camera;
@@ -549,7 +582,7 @@ namespace ArcaneTowers.EditorTools
             var lightObject = new GameObject("Global Light 2D");
             var light = lightObject.AddComponent<Light2D>();
             light.lightType = Light2D.LightType.Global;
-            light.intensity = 1f;
+            light.intensity = 0.85f; // трохи приглушено, щоб світилася лава
         }
 
         /// <summary>Дорога: waypoint-и від фортеці гравця до фортеці ворога (вигляд дороги — в ArenaVisuals).</summary>
@@ -574,60 +607,126 @@ namespace ArcaneTowers.EditorTools
             return lane;
         }
 
-        /// <summary>Як виглядає споруда.</summary>
-        private struct TowerLook
+        /// <summary>Спрайт споруди для команди: у гравця — оригінал із зеленим прапором, у ворога — червоний.</summary>
+        private static Sprite CastleSprite(int number, Team team) =>
+            team == Team.Player ? CraftPixLibrary.Castle(number) : CraftPixLibrary.EnemyVersion($"Castle/castle_{number}.png");
+
+        /// <summary>Захисна башта: кругла вежа з трьома станами (ціла / пошкоджена / руїна).</summary>
+        private static void CreateSideTower(Transform parent, Team team, LaneSide lane, TowerData data,
+            Vector2 position, Sprite[] dust)
         {
-            public Sprite Sprite;
-            public Sprite Ruin;
-            public float Scale;
-            public float VisualOffsetY;
-            public float Footprint;
-            public Sprite[] Dust;
+            Tower tower = CreateTowerRoot(parent, $"Tower_{team}_{lane}", team, TowerType.Side, lane, data, position,
+                footprint: 2.3f, out Transform root);
+
+            const float baseY = -0.95f; // основа вежі трохи нижче центру споруди
+            DamageStateVisual visual = CreatePart(root, "Body", team, 24, 25, 26, new Vector2(0f, baseY), 1.9f, false, position.y + baseY);
+
+            SetFirePoint(tower, root, new Vector2(0f, baseY + 2.9f));
+            SetTowerVisuals(tower, new[] { visual }, dust);
+            CreateTowerHealthBar(root, tower.GetComponent<Health>(), team, data, 2.0f, topY: baseY + 3.6f, bottomY: baseY - 0.4f);
         }
 
-        private static void CreateTower(Transform parent, Team team, TowerType type, LaneSide lane,
-            TowerData data, Vector2 position, TowerLook look)
+        /// <summary>Фортеця: надбрамна вежа + дві ділянки стіни, кожна з трьома станами руйнування.</summary>
+        private static void CreateFortress(Transform parent, Team team, TowerData data, Vector2 position, Sprite[] dust)
         {
-            string towerName = type == TowerType.Fortress ? $"Fortress_{team}" : $"Tower_{team}_{lane}";
-            var root = new GameObject(towerName);
-            root.transform.SetParent(parent, false);
-            root.transform.position = position;
+            Tower tower = CreateTowerRoot(parent, $"Fortress_{team}", team, TowerType.Fortress, LaneSide.Left, data, position,
+                footprint: 3.6f, out Transform root);
 
-            Health health = root.AddComponent<Health>();
-            Tower tower = root.AddComponent<Tower>();
+            const float baseY = -1.3f;
+            float order = position.y + baseY;
+            DamageStateVisual left = CreatePart(root, "WallLeft", team, 33, 34, 35, new Vector2(-2.05f, baseY), 1.45f, false, order + 0.2f);
+            DamageStateVisual right = CreatePart(root, "WallRight", team, 33, 34, 35, new Vector2(2.05f, baseY), 1.45f, true, order + 0.2f);
+            DamageStateVisual gate = CreatePart(root, "GateTower", team, 21, 22, 23, new Vector2(0f, baseY), 2.05f, false, order);
 
-            // Майданчик у кольорі команди під спорудою.
-            Color teamColor = TeamColors.Get(team);
-            SpriteRenderer platform = CreateRect("Platform", root.transform, Vector2.zero,
-                new Vector2(look.Footprint * 1.25f, look.Footprint * 0.9f),
-                new Color(teamColor.r, teamColor.g, teamColor.b, 0.4f), OrderTowerPlatform);
-            platform.sprite = Circle;
+            SetFirePoint(tower, root, new Vector2(0f, baseY + 3.6f));
+            SetTowerVisuals(tower, new[] { gate, left, right }, dust);
+            CreateTowerHealthBar(root, tower.GetComponent<Health>(), team, data, 3.0f, topY: baseY + 4.9f, bottomY: baseY - 0.45f);
+        }
 
-            var bodyObject = new GameObject("Body");
-            bodyObject.transform.SetParent(root.transform, false);
-            bodyObject.transform.localPosition = new Vector3(0f, look.VisualOffsetY, 0f);
-            bodyObject.transform.localScale = Vector3.one * look.Scale;
-            var body = bodyObject.AddComponent<SpriteRenderer>();
-            body.sprite = look.Sprite;
-            body.sortingOrder = OrderBuilding;
+        private static Tower CreateTowerRoot(Transform parent, string objectName, Team team, TowerType type, LaneSide lane,
+            TowerData data, Vector2 position, float footprint, out Transform root)
+        {
+            var go = new GameObject(objectName);
+            root = go.transform;
+            root.SetParent(parent, false);
+            root.position = position;
 
-            var firePoint = new GameObject("FirePoint").transform;
-            firePoint.SetParent(root.transform, false);
-            firePoint.localPosition = new Vector3(0f, look.Footprint * 0.3f, 0f);
-
+            go.AddComponent<Health>();
+            Tower tower = go.AddComponent<Tower>();
             SetField(tower, "team", team);
             SetField(tower, "type", type);
             SetField(tower, "lane", lane);
             SetField(tower, "data", data);
-            SetField(tower, "body", body);
-            SetField(tower, "firePoint", firePoint);
-            SetField(tower, "ruinSprite", look.Ruin);
-            SetList(tower, "destroyEffectFrames", look.Dust);
 
-            // HP-бар з числом: над ворожими спорудами — зверху, над своїми — знизу (щоб не перекривати поле).
-            float barY = team == Team.Enemy ? look.Footprint * 0.5f + 0.55f : -(look.Footprint * 0.5f + 0.45f);
+            // Майданчик у кольорі команди під спорудою.
+            Color teamColor = TeamColors.Get(team);
+            SpriteRenderer platform = CreateRect("Platform", root, new Vector2(0f, -0.7f),
+                new Vector2(footprint * 1.3f, footprint * 0.7f), new Color(teamColor.r, teamColor.g, teamColor.b, 0.45f),
+                OrderTowerPlatform);
+            platform.sprite = Circle;
+            return tower;
+        }
+
+        /// <summary>
+        /// Частина споруди: спрайт з точкою опори внизу (ставимо на «основу»), три стани руйнування.
+        /// Порядок малювання за висотою основи — юніти позаду споруди малюються під нею, попереду — над нею.
+        /// </summary>
+        private static DamageStateVisual CreatePart(Transform root, string partName, Team team, int intact, int damaged,
+            int ruined, Vector2 basePosition, float scale, bool flipX, float orderY)
+        {
+            Sprite intactSprite = CastleSprite(intact, team);
+            var go = new GameObject(partName);
+            go.transform.SetParent(root, false);
+            // Спрайти вежі мають точку опори в центрі — піднімаємо на пів висоти, щоб основа стала на basePosition.
+            go.transform.localPosition = new Vector3(basePosition.x, basePosition.y + intactSprite.bounds.extents.y * scale, 0f);
+            go.transform.localScale = Vector3.one * scale;
+
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = intactSprite;
+            renderer.flipX = flipX;
+            renderer.sortingOrder = 200 - Mathf.RoundToInt(orderY * 5f);
+
+            return new DamageStateVisual
+            {
+                renderer = renderer,
+                intact = intactSprite,
+                damaged = CastleSprite(damaged, team),
+                ruined = CastleSprite(ruined, team)
+            };
+        }
+
+        private static void SetFirePoint(Tower tower, Transform root, Vector2 localPosition)
+        {
+            var firePoint = new GameObject("FirePoint").transform;
+            firePoint.SetParent(root, false);
+            firePoint.localPosition = localPosition;
+            SetField(tower, "firePoint", firePoint);
+        }
+
+        private static void SetTowerVisuals(Tower tower, DamageStateVisual[] visuals, Sprite[] dust)
+        {
+            var serialized = new SerializedObject(tower);
+            SerializedProperty list = serialized.FindProperty("visuals");
+            list.arraySize = visuals.Length;
+            for (int i = 0; i < visuals.Length; i++)
+            {
+                SerializedProperty item = list.GetArrayElementAtIndex(i);
+                item.FindPropertyRelative("renderer").objectReferenceValue = visuals[i].renderer;
+                item.FindPropertyRelative("intact").objectReferenceValue = visuals[i].intact;
+                item.FindPropertyRelative("damaged").objectReferenceValue = visuals[i].damaged;
+                item.FindPropertyRelative("ruined").objectReferenceValue = visuals[i].ruined;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            SetList(tower, "destroyEffectFrames", dust);
+        }
+
+        /// <summary>HP-бар з числом: над ворожими спорудами — зверху, під своїми — знизу (не перекриває поле).</summary>
+        private static void CreateTowerHealthBar(Transform root, Health health, Team team, TowerData data, float width,
+            float topY, float bottomY)
+        {
             health.Setup(team, UnitLayer.Building, data.maxHp, data.bodyRadius); // щоб підпис одразу показав правильне HP
-            CreateHealthBar(root.transform, health, new Vector3(0f, barY, 0f), look.Footprint * 0.85f, true, true);
+            float barY = team == Team.Enemy ? topY : bottomY;
+            CreateHealthBar(root, health, new Vector3(0f, barY, 0f), width, true, true);
         }
 
         internal static SpriteRenderer CreateRect(string objectName, Transform parent, Vector2 localPosition,

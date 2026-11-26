@@ -18,13 +18,13 @@ namespace ArcaneTowers
         private const float LungeTime = 0.18f;
         private const float FlashTime = 0.12f;
         private const float DeathTime = 0.4f;
-        private const float HoverHeight = 0.7f;
 
         private Unit unit;
         private Color baseColor;
         private Color shadowColor;
         private float baseScale;
         private bool isAir;
+        private bool hasFrameAnimation;
         private float phaseOffset;
 
         private Vector3 lastPosition;
@@ -47,6 +47,8 @@ namespace ArcaneTowers
             baseScale = unit.Data.visualScale;
             isAir = unit.Data.layer == UnitLayer.Air;
             phaseOffset = UnityEngine.Random.value * 10f;
+            // Якщо в юніта є кадрові анімації — вони самі показують ходу й удари.
+            hasFrameAnimation = unit.SpriteAnimator != null && unit.SpriteAnimator.HasLook;
 
             lastPosition = transform.position;
             spawnTimer = SpawnTime;
@@ -78,6 +80,7 @@ namespace ArcaneTowers
 
         private void OnAttacked(Unit _, Health target)
         {
+            if (hasFrameAnimation) return; // удар показують кадри анімації
             lungeTimer = LungeTime;
             Vector2 delta = target.Position - (Vector2)transform.position;
             lungeDirection = delta.sqrMagnitude > 0.0001f ? delta.normalized : Vector2.up;
@@ -110,7 +113,11 @@ namespace ArcaneTowers
             float tilt = 0f;
             if (isAir)
             {
-                lift = HoverHeight + Mathf.Sin((Time.time + phaseOffset) * 4f) * 0.08f;
+                lift = Unit.HoverHeight + Mathf.Sin((Time.time + phaseOffset) * 4f) * 0.08f;
+            }
+            else if (hasFrameAnimation)
+            {
+                lift = 0f; // ходу показують кадри анімації
             }
             else
             {

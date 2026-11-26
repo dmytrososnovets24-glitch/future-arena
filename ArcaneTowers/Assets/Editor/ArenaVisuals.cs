@@ -1,26 +1,27 @@
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace ArcaneTowers.EditorTools
 {
     /// <summary>
-    /// Оформлення арени з плиток Kenney Medieval RTS: ліс навколо, трава, піщані береги, річка,
-    /// дерев'яні мости, ґрунтові дороги та декор. Тільки вигляд — на логіку гри не впливає.
+    /// Оформлення арени з векторного набору CraftPix «Tower Defense» (вулканічний біом):
+    /// плато з темним ґрунтом, ґрунтові дороги, лавова річка з дерев'яними мостами, скелі, кістки,
+    /// тріщини з лавою і 2D-освітлення від лави. Тільки вигляд — на логіку гри не впливає.
     /// </summary>
     public static class ArenaVisuals
     {
-        // Номери плиток і об'єктів у пакеті Medieval RTS.
-        private const int TileGrass = 57;
-        private const int TileForest = 48;
-        private const int TileSand = 1;
-        private const int TileWater = 27;
-        private const int TilePlanks = 55;
-        private const int TileRoad = 8; // вертикальна ґрунтова дорога на прозорому фоні
+        // Номери тайлів у наборі (Assets/Art/CraftPix/Volcano/Tiles).
+        private const int TileGround = 13;
+        private const int TileRoadVertical = 5;
+        private const int TileLavaHorizontal = 19;
+        private const int TileRockMound = 21;
+        private const int TileCliff = 22;
+        private const int TileLavaCracks = 25;
+        private const int TileBones = 26;
+        private const int TilePebbles = 27;
+        private const int TilePebblesBig = 28;
 
-        private static readonly int[] Trees = { 1, 2, 3, 21 };
-        private const int RockSmall = 6;
-        private const int RockBig = 7;
-        private const int Bush = 12;
-        private const int BushBerries = 19;
+        private static readonly Color LavaLight = new Color(1f, 0.55f, 0.2f);
 
         /// <summary>Точки маршруту дороги: від фортеці гравця до фортеці ворога.</summary>
         public static Vector2[] LanePoints(LaneSide side)
@@ -47,38 +48,35 @@ namespace ArcaneTowers.EditorTools
             float h = ArenaLayout.Height;
             float r = ArenaLayout.RiverHalfHeight;
 
-            // Ліс навколо арени (видно по боках екрана).
-            SceneBuilder.CreateTiled("Forest", root, ArtLibrary.Tile(TileForest), new Vector2(0f, -3f),
-                new Vector2(48f, 60f), SceneBuilder.OrderForestLayer);
+            // Земля поза полем — темніша, щоб арена читалася як плато.
+            SpriteRenderer outside = SceneBuilder.CreateTiled("OutsideGround", root, CraftPixLibrary.Tile(TileGround),
+                new Vector2(0f, -3f), new Vector2(50f, 62f), SceneBuilder.OrderForestLayer);
+            outside.color = new Color(0.55f, 0.5f, 0.48f);
 
-            // Темна облямівка й трава поля.
-            SceneBuilder.CreateRect("Edge", root, Vector2.zero, new Vector2(w + 0.5f, h + 0.5f),
-                new Color(0.1f, 0.3f, 0.15f, 0.8f), SceneBuilder.OrderGroundLayer - 1);
-            SceneBuilder.CreateTiled("Grass", root, ArtLibrary.Tile(TileGrass), Vector2.zero,
+            SceneBuilder.CreateTiled("Ground", root, CraftPixLibrary.Tile(TileGround), Vector2.zero,
                 new Vector2(w, h), SceneBuilder.OrderGroundLayer);
 
-            // Річка з піщаними берегами.
-            SceneBuilder.CreateTiled("Banks", root, ArtLibrary.Tile(TileSand), Vector2.zero,
-                new Vector2(w, r * 2f + 0.7f), SceneBuilder.OrderBankLayer, 0.5f);
-            SceneBuilder.CreateTiled("River", root, ArtLibrary.Tile(TileWater), Vector2.zero,
-                new Vector2(w, r * 2f), SceneBuilder.OrderRiverLayer);
-
+            // Лавова річка й мости.
+            SceneBuilder.CreateTiled("LavaRiver", root, CraftPixLibrary.Tile(TileLavaHorizontal), Vector2.zero,
+                new Vector2(w + 6f, 3.2f), SceneBuilder.OrderRiverLayer, 1.6f);
             foreach (float x in ArenaLayout.BridgeXs)
             {
-                SceneBuilder.CreateTiled($"Bridge_{(x < 0f ? "Left" : "Right")}", root, ArtLibrary.Tile(TilePlanks),
-                    new Vector2(x, 0f), new Vector2(ArenaLayout.BridgeHalfWidth * 2f + 0.2f, r * 2f + 1f),
-                    SceneBuilder.OrderBridgeLayer, 0.65f);
+                SpriteRenderer bridge = SceneBuilder.CreateSprite($"Bridge_{(x < 0f ? "Left" : "Right")}", root,
+                    CraftPixLibrary.Layer("bridge"), new Vector2(x, 0f), 3.9f, SceneBuilder.OrderBridgeLayer);
+                bridge.transform.rotation = Quaternion.Euler(0f, 0f, 90f); // дорога йде вертикально
             }
 
             BuildRoads(root);
+            BuildEdges(root);
             BuildDecor(root);
+            BuildLavaLights(root, w, r);
         }
 
-        /// <summary>Ґрунтові дороги вздовж маршрутів (під річкою їх перекривають мости).</summary>
+        /// <summary>Ґрунтові дороги вздовж маршрутів (під лавою їх перекривають мости).</summary>
         private static void BuildRoads(Transform root)
         {
-            const float tileScale = 1.7f; // ширина дороги ≈ 1.6 одиниці
-            Sprite road = ArtLibrary.Tile(TileRoad);
+            const float tileScale = 1.15f;
+            Sprite road = CraftPixLibrary.Tile(TileRoadVertical);
 
             foreach (LaneSide side in new[] { LaneSide.Left, LaneSide.Right })
             {
@@ -88,51 +86,100 @@ namespace ArcaneTowers.EditorTools
                     Vector2 a = points[i - 1];
                     Vector2 b = points[i];
                     Vector2 delta = b - a;
-                    float angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg - 90f; // плитка вертикальна
+                    float angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg - 90f; // тайл вертикальний
                     SceneBuilder.CreateTiled($"Road_{side}_{i}", root, road, (a + b) * 0.5f,
-                        new Vector2(2f * tileScale, delta.magnitude + 1.2f), SceneBuilder.OrderRoadLayer, tileScale, angle);
+                        new Vector2(2f * tileScale, delta.magnitude + 1.4f), SceneBuilder.OrderRoadLayer, tileScale, angle);
                 }
             }
         }
 
-        /// <summary>Дерева й каміння по краях поля та трохи кущів у центрі (лише для краси).</summary>
+        /// <summary>Скелі й обриви вздовж бічних країв плато та лавові потоки за його межами.</summary>
+        private static void BuildEdges(Transform root)
+        {
+            var edges = new GameObject("Edges").transform;
+            edges.SetParent(root, false);
+            var random = new System.Random(11);
+            float edge = ArenaLayout.Width * 0.5f;
+
+            for (float y = -16f; y <= 16.5f; y += 3.1f)
+            foreach (float sign in new[] { -1f, 1f })
+            {
+                bool cliff = random.NextDouble() < 0.6;
+                // Цілі скелі з шарів набору (тайли-шпилі 23/24 — половинки для стикування, тут не підходять).
+                Sprite sprite = CraftPixLibrary.Layer(cliff ? "decor_7" : "stone_6");
+                float x = sign * (edge + 0.9f + (float)random.NextDouble() * 0.8f);
+                float scale = cliff ? 1.4f + (float)random.NextDouble() * 0.4f : 1.5f + (float)random.NextDouble() * 0.4f;
+                SceneBuilder.CreateSprite("EdgeRock", edges, sprite, new Vector2(x, y + (float)random.NextDouble()),
+                    scale, SceneBuilder.OrderDecorLayer + 20 - Mathf.RoundToInt(y), sign > 0f && cliff);
+            }
+
+            // Великі лавові потоки в кутах за межами поля.
+            SceneBuilder.CreateSprite("LavaFlow_L", edges, CraftPixLibrary.Layer("decor_1"), new Vector2(-12.5f, 9f), 2.2f,
+                SceneBuilder.OrderForestLayer + 1);
+            SceneBuilder.CreateSprite("LavaFlow_R", edges, CraftPixLibrary.Layer("decor_1"), new Vector2(12.5f, -10f), 2.2f,
+                SceneBuilder.OrderForestLayer + 1, true);
+        }
+
+        /// <summary>Декор на полі (дзеркально для обох половин, щоб поле було симетричним).</summary>
         private static void BuildDecor(Transform root)
         {
             var decor = new GameObject("Decor").transform;
             decor.SetParent(root, false);
-            var random = new System.Random(7); // фіксоване зерно — однаковий вигляд при кожному збиранні
 
-            float edge = ArenaLayout.Width * 0.5f;
-            float[] treeRows = { -15f, -13.2f, -11.4f, -6.8f, -4.6f, -2.6f, 2.6f, 4.6f, 6.8f, 11.4f, 13.2f, 15f };
-            int index = 0;
-            foreach (float y in treeRows)
-            foreach (float sign in new[] { -1f, 1f })
+            var items = new (Sprite sprite, Vector2 pos, float scale)[]
             {
-                // Дерева вздовж бічних країв арени (і трохи за ними).
-                float x = sign * (edge - 0.6f + (float)random.NextDouble() * 1.2f);
-                Sprite tree = ArtLibrary.Environment(Trees[index++ % Trees.Length]);
-                SceneBuilder.CreateSprite("Tree", decor, tree, new Vector2(x, y + (float)random.NextDouble() * 0.6f),
-                    2.4f + (float)random.NextDouble() * 0.6f, SceneBuilder.OrderDecorLayer + Mathf.RoundToInt(-y));
-            }
-
-            // Каміння й кущі (дзеркально для обох половин, щоб поле було симетричним).
-            var items = new (int sprite, Vector2 pos, float scale)[]
-            {
-                (RockBig, new Vector2(-7.6f, 8.4f), 2f),
-                (RockSmall, new Vector2(7.7f, 7.4f), 2.4f),
-                (Bush, new Vector2(-2.4f, 5.6f), 2.2f),
-                (BushBerries, new Vector2(2.6f, 6.6f), 2.2f),
-                (RockSmall, new Vector2(0f, 3.4f), 2f),
-                (Bush, new Vector2(-7.8f, 2.6f), 2f),
-                (BushBerries, new Vector2(7.6f, 3.4f), 2f),
+                (CraftPixLibrary.Layer("decor_6"), new Vector2(0f, 6.6f), 2.6f),        // лавова яма в центрі половини
+                (CraftPixLibrary.Tile(TileBones), new Vector2(-2.4f, 4f), 1.6f),
+                (CraftPixLibrary.Tile(TilePebbles), new Vector2(2.6f, 3.2f), 1.6f),
+                (CraftPixLibrary.Tile(TileLavaCracks), new Vector2(-7.4f, 5.5f), 1.4f),
+                (CraftPixLibrary.Layer("decor_4"), new Vector2(7.5f, 4.4f), 2.2f),
+                (CraftPixLibrary.Layer("stone_5"), new Vector2(-7.6f, 13.6f), 2.8f),
+                (CraftPixLibrary.Layer("stone_3"), new Vector2(2.8f, 11.2f), 2.6f),
+                (CraftPixLibrary.Tile(TilePebblesBig), new Vector2(-2.6f, 9.6f), 1.5f),
+                (CraftPixLibrary.Layer("decor_3"), new Vector2(7.4f, 13.4f), 2.4f),     // руїни будинку
+                (CraftPixLibrary.Layer("decor_5"), new Vector2(-1.4f, 14.8f), 2.4f),
+                (CraftPixLibrary.Tile(TileRockMound), new Vector2(-7.6f, 2f), 1.6f),
+                (CraftPixLibrary.Tile(TileCliff), new Vector2(7.6f, 9.8f), 1.5f),
             };
+
             foreach (var item in items)
             foreach (float sign in new[] { -1f, 1f })
             {
                 Vector2 position = new Vector2(item.pos.x * sign, item.pos.y * sign);
-                SceneBuilder.CreateSprite("Decor", decor, ArtLibrary.Environment(item.sprite), position,
-                    item.scale, SceneBuilder.OrderDecorLayer, sign < 0f);
+                SceneBuilder.CreateSprite("Decor", decor, item.sprite, position, item.scale,
+                    SceneBuilder.OrderDecorLayer, sign < 0f);
             }
+        }
+
+        /// <summary>Помаранчеве світло від лави: підсвічує землю, мости й персонажів поруч.</summary>
+        private static void BuildLavaLights(Transform root, float width, float riverHalf)
+        {
+            var lights = new GameObject("LavaLights").transform;
+            lights.SetParent(root, false);
+
+            for (float x = -width * 0.5f; x <= width * 0.5f + 0.01f; x += 3f)
+                CreatePointLight(lights, new Vector2(x, 0f), 3.6f, 0.9f);
+
+            foreach (float sign in new[] { -1f, 1f })
+            {
+                CreatePointLight(lights, new Vector2(0f, 6.6f * sign), 2.6f, 0.8f);   // лавові ями
+                CreatePointLight(lights, new Vector2(-7.4f * sign, 5.5f * sign), 1.6f, 0.6f);
+                CreatePointLight(lights, new Vector2(7.5f * sign, 4.4f * sign), 1.6f, 0.6f);
+            }
+        }
+
+        private static void CreatePointLight(Transform parent, Vector2 position, float radius, float intensity)
+        {
+            var go = new GameObject("LavaLight");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            var light = go.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Point;
+            light.color = LavaLight;
+            light.intensity = intensity;
+            light.pointLightOuterRadius = radius;
+            light.pointLightInnerRadius = radius * 0.2f;
+            light.falloffIntensity = 0.6f;
         }
     }
 }

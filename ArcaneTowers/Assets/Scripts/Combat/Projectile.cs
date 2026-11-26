@@ -18,13 +18,25 @@ namespace ArcaneTowers
             target = newTarget;
             damage = newDamage;
             speed = newSpeed;
-            lastTargetPosition = target != null ? target.Position : (Vector2)transform.position;
+            lastTargetPosition = target != null ? AimPoint(target) : (Vector2)transform.position;
+        }
+
+        /// <summary>
+        /// Куди цілитися: точка опори юнітів — біля ніг, тож цілимося трохи вище, в тулуб
+        /// (у повітряних — ще вище, у споруд — у середину стіни).
+        /// </summary>
+        public static Vector2 AimPoint(Health target)
+        {
+            float height = target.Layer == UnitLayer.Building ? 0.9f
+                : target.Layer == UnitLayer.Air ? Unit.HoverHeight + 0.6f
+                : 0.6f;
+            return target.Position + Vector2.up * height;
         }
 
         private void Update()
         {
             if (target != null && target.IsAlive)
-                lastTargetPosition = target.Position;
+                lastTargetPosition = AimPoint(target);
 
             Vector2 position = transform.position;
             Vector2 next = Vector2.MoveTowards(position, lastTargetPosition, speed * Time.deltaTime);

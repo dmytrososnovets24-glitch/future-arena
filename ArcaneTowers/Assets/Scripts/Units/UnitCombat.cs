@@ -100,7 +100,9 @@ namespace ArcaneTowers
         {
             if (unit.Data.IsRanged)
             {
-                Projectile projectile = Instantiate(unit.Data.projectilePrefab, transform.position, Quaternion.identity);
+                // Снаряд вилітає з середини тіла (точка опори юніта — біля ніг).
+                Vector3 origin = unit.Body != null ? unit.Body.bounds.center : transform.position;
+                Projectile projectile = Instantiate(unit.Data.projectilePrefab, origin, Quaternion.identity);
                 projectile.Launch(target, unit.Data.damage, unit.Data.projectileSpeed);
             }
             else

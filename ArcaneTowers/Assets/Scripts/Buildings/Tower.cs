@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ArcaneTowers
@@ -8,8 +10,29 @@ namespace ArcaneTowers
         Side      // захисна башта біля дороги
     }
 
+    /// <summary>Частина споруди з трьома станами: ціла, пошкоджена, зруйнована.</summary>
+    [Serializable]
+    public class DamageStateVisual
+    {
+        public SpriteRenderer renderer;
+        public Sprite intact;
+        public Sprite damaged;
+        public Sprite ruined;
+
+        public void Show(float healthFraction)
+        {
+            if (renderer == null) return;
+            Sprite sprite = healthFraction <= 0f ? ruined : healthFraction <= DamagedThreshold ? damaged : intact;
+            if (sprite != null) renderer.sprite = sprite;
+        }
+
+        /// <summary>Нижче цієї частки HP споруда виглядає пошкодженою.</summary>
+        public const float DamagedThreshold = 0.5f;
+    }
+
     /// <summary>
     /// Башта або фортеця: автоматично стріляє в найближчу ворожу ціль у своєму радіусі.
+    /// Вигляд змінюється з HP: ціла → пошкоджена (з тріщинами) → руїна.
     /// </summary>
     [RequireComponent(typeof(Health))]
     public class Tower : MonoBehaviour
@@ -18,10 +41,9 @@ namespace ArcaneTowers
         [SerializeField] private TowerType type;
         [SerializeField] private LaneSide lane;
         [SerializeField] private TowerData data;
-        [SerializeField] private SpriteRenderer body;
         [SerializeField] private Transform firePoint;
-        [Tooltip("Спрайт руїни після руйнування (необов'язково)")]
-        [SerializeField] private Sprite ruinSprite;
+        [Tooltip("Частини споруди, що змінюють вигляд при пошкодженні")]
+        [SerializeField] private List<DamageStateVisual> visuals = new List<DamageStateVisual>();
         [Tooltip("Кадри хмари пилу при руйнуванні (необов'язково)")]
         [SerializeField] private Sprite[] destroyEffectFrames;
 
@@ -37,6 +59,7 @@ namespace ArcaneTowers
         {
             health = GetComponent<Health>();
             health.Setup(team, UnitLayer.Building, data.maxHp, data.bodyRadius);
+            health.Changed += OnHealthChanged;
             health.Died += OnDied;
         }
 
@@ -66,29 +89,19 @@ namespace ArcaneTowers
             GameEvents.RaiseTowerFired(this);
         }
 
+        private void OnHealthChanged(Health h)
+        {
+            float fraction = h.Max > 0f ? h.Current / h.Max : 0f;
+            foreach (DamageStateVisual visual in visuals) visual.Show(fraction);
+        }
+
         private void OnDied(Health _)
         {
-            // Руйнування: замість споруди — руїна, плюс хмара пилу.
-            if (body != null)
-            {
-                if (ruinSprite != null)
-                {
-                    body.sprite = ruinSprite;
-                    body.transform.localScale *= 0.75f;
-                }
-                else
-                {
-                    body.color = new Color(0.35f, 0.35f, 0.35f);
-                    body.transform.localScale *= 0.8f;
-                }
-            }
-
-            SpriteRenderer crown = firePoint != null ? firePoint.GetComponent<SpriteRenderer>() : null;
-            if (crown != null) crown.enabled = false;
+            foreach (DamageStateVisual visual in visuals) visual.Show(0f);
 
             if (destroyEffectFrames != null && destroyEffectFrames.Length > 0)
-                SpriteSequence.Spawn(destroyEffectFrames, transform.position, data.bodyRadius * 4f,
-                    new Color(0.85f, 0.8f, 0.72f, 0.9f), 14f);
+                SpriteSequence.Spawn(destroyEffectFrames, transform.position + Vector3.up * 0.6f, data.bodyRadius * 4.5f,
+                    new Color(0.85f, 0.8f, 0.72f, 0.95f), 14f);
 
             Debug.Log($"[Arcane Towers] Зруйновано: {name}");
             GameEvents.RaiseTowerDestroyed(this);

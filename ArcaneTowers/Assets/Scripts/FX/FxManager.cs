@@ -52,7 +52,7 @@ namespace ArcaneTowers
         private void OnUnitAttacked(Unit unit, Health target, bool ranged)
         {
             if (ranged) return; // для пострілів іскра з'явиться при влучанні снаряда
-            Vector2 between = Vector2.Lerp(unit.transform.position, target.Position, 0.6f);
+            Vector2 between = Vector2.Lerp(unit.transform.position, Projectile.AimPoint(target), 0.6f) + Vector2.up * 0.3f;
             FadingCircle.Spawn(hitSpark, between, meleeSparkColor, 0.3f, 0.9f, 0.18f, 560);
         }
 
