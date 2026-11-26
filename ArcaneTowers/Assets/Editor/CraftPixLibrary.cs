@@ -49,6 +49,59 @@ namespace ArcaneTowers.EditorTools
             return enemy ? EnemyVersion(relative) : Load(relative);
         }
 
+        /// <summary>
+        /// Портрет для карти: перший кадр «idle», обрізаний по непрозорих пікселях (без порожніх полів),
+        /// тож на всіх картах персонажі однакового розміру й по центру.
+        /// </summary>
+        public static Sprite Portrait(string character)
+        {
+            string source = $"{Root}/Elves/{character}/idle/idle_00.png";
+            string target = $"{Generated}/Icons/{character}.png";
+            if (!File.Exists(target))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(target));
+                var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                texture.LoadImage(File.ReadAllBytes(source));
+                Texture2D cropped = CropToContent(texture, margin: 6);
+                File.WriteAllBytes(target, cropped.EncodeToPNG());
+                Object.DestroyImmediate(texture);
+                Object.DestroyImmediate(cropped);
+                AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceUpdate);
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(target);
+        }
+
+        /// <summary>Вирізає непрозору частину з відступом; розміри округлюються до кратних 4 (для стиснення).</summary>
+        private static Texture2D CropToContent(Texture2D source, int margin)
+        {
+            Color32[] pixels = source.GetPixels32();
+            int w = source.width, h = source.height;
+            int minX = w, minY = h, maxX = -1, maxY = -1;
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                if (pixels[y * w + x].a < 20) continue;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+
+            minX = Mathf.Max(0, minX - margin);
+            minY = Mathf.Max(0, minY - margin);
+            maxX = Mathf.Min(w - 1, maxX + margin);
+            maxY = Mathf.Min(h - 1, maxY + margin);
+            int cw = maxX - minX + 1, ch = maxY - minY + 1;
+            int outW = (cw + 3) / 4 * 4, outH = (ch + 3) / 4 * 4;
+
+            var result = new Texture2D(outW, outH, TextureFormat.RGBA32, false);
+            var clear = new Color32[outW * outH];
+            result.SetPixels32(clear);
+            result.SetPixels(0, 0, cw, ch, source.GetPixels(minX, minY, cw, ch));
+            result.Apply();
+            return result;
+        }
+
         /// <summary>Червона (ворожа) копія спрайта; створюється один раз у папці Generated.</summary>
         public static Sprite EnemyVersion(string relativePath)
         {

@@ -15,7 +15,7 @@ namespace ArcaneTowers.EditorTools
     {
         private static readonly Vector2 ReferenceResolution = new Vector2(1080f, 1920f);
 
-        private static readonly Color PanelColor = new Color(0.10f, 0.11f, 0.18f, 0.96f);
+        private static readonly Color PanelColor = new Color(0.10f, 0.11f, 0.18f, 1f);
         private static readonly Color CardColor = new Color(0.20f, 0.22f, 0.33f, 1f);
         private static readonly Color EnergyColor = new Color(0.78f, 0.35f, 1f, 1f);
         private static readonly Color SelectedColor = new Color(1f, 0.85f, 0.3f, 1f);
@@ -82,7 +82,7 @@ namespace ArcaneTowers.EditorTools
             Text nextLabel = CreateText("Label", next, "Далі", 26, new Color(1f, 1f, 1f, 0.7f), TextAnchor.UpperCenter);
             Anchor(nextLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(120f, 34f));
             Image nextIcon = CreateImage("Icon", next, null, Color.white);
-            Anchor(nextIcon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -15f), new Vector2(70f, 70f));
+            Anchor(nextIcon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -15f), new Vector2(96f, 96f));
             nextIcon.preserveAspect = true;
 
             // 4 карти в руці.
@@ -133,6 +133,11 @@ namespace ArcaneTowers.EditorTools
             Button menuSettingsButton = CreateMainMenu(root, game);
             CreateSettingsPanel(root, game, menuSettingsButton);
 
+            // Розкладка під форму екрана: на широкому моніторі панель карт — праворуч від арени.
+            ResponsiveLayout layout = canvasObject.AddComponent<ResponsiveLayout>();
+            SetField(layout, "worldCamera", camera);
+            SetField(layout, "cardPanel", bottom);
+
             SetField(ui, "game", game);
             SetField(ui, "countdownText", countdown);
             SetField(ui, "timer", timer);
@@ -171,7 +176,7 @@ namespace ArcaneTowers.EditorTools
             button.targetGraphic = background;
 
             Image icon = CreateImage("Icon", rect, null, Color.white);
-            Anchor(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(110f, 110f));
+            Anchor(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 22f), new Vector2(160f, 150f));
             icon.preserveAspect = true;
 
             Text nameText = CreateText("Name", rect, "Карта", 30, Color.white, TextAnchor.MiddleCenter);

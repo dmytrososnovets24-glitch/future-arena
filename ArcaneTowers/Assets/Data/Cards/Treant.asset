@@ -17,9 +17,9 @@ MonoBehaviour:
     \u0434\u0443\u0436\u0435 \u043C\u0456\u0446\u043D\u0438\u0439, \u0430\u0442\u0430\u043A\u0443\u0454
     \u043B\u0438\u0448\u0435 \u0441\u043F\u043E\u0440\u0443\u0434\u0438."
   cost: 5
-  icon: {fileID: 21300000, guid: c56d3b49443611c418c839eacaaaa109, type: 3}
+  icon: {fileID: 21300000, guid: 260cfa2480be24f479681b7745d1d18d, type: 3}
   color: {r: 1, g: 1, b: 1, a: 1}
-  iconScale: 1.15
+  iconScale: 1
   unit: {fileID: 11400000, guid: 34409158a9c494542bc75c519ca62983, type: 2}
   count: 1
   spread: 0.6

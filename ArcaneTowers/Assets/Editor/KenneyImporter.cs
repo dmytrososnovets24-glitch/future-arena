@@ -5,14 +5,14 @@ namespace ArcaneTowers.EditorTools
 {
     /// <summary>
     /// Автоматичні налаштування імпорту для графіки з Assets/Art/Kenney:
-    /// усе — спрайти без стиснення і без mip-map. Плитки арени можна «замощувати» (режим Tiled).
+    /// усе — спрайти зі стисненням і mip-map'ами (плавне зменшення). Плитки можна «замощувати» (режим Tiled).
     /// </summary>
     public class KenneyImporter : AssetPostprocessor
     {
         private const string Root = "Assets/Art/Kenney/";
 
         // Зміна версії змушує Unity переімпортувати текстури з новими налаштуваннями.
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         private void OnPreprocessTexture()
         {
@@ -22,8 +22,8 @@ namespace ArcaneTowers.EditorTools
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.alphaIsTransparency = true;
-            importer.mipmapEnabled = false;
-            importer.filterMode = FilterMode.Bilinear;
+            importer.mipmapEnabled = true; // плавне зменшення без «драбинок»
+            importer.filterMode = FilterMode.Trilinear;
             importer.textureCompression = TextureImporterCompression.CompressedHQ; // якісне стиснення: менший розмір збірки
 
             // FullRect потрібен для режиму Tiled (плитки) і дешевший для частинок.

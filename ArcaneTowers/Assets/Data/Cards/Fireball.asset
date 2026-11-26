@@ -19,7 +19,7 @@ MonoBehaviour:
   cost: 4
   icon: {fileID: 21300000, guid: 35723d6cd8bf94b49aa5cd51b90ef709, type: 3}
   color: {r: 1, g: 1, b: 1, a: 1}
-  iconScale: 1.1
+  iconScale: 1
   radius: 2.5
   effectSprite: {fileID: 21300000, guid: 35723d6cd8bf94b49aa5cd51b90ef709, type: 3}
   effectColor: {r: 1, g: 1, b: 1, a: 1}

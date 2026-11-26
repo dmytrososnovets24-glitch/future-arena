@@ -16,6 +16,9 @@ namespace ArcaneTowers
             basePosition = transform.localPosition;
         }
 
+        /// <summary>Нова «спокійна» позиція камери (після зміни розкладки екрана).</summary>
+        public void SetBasePosition(Vector3 localPosition) => basePosition = localPosition;
+
         /// <summary>Додати тряску: 0.3 — легка, 1 — сильна.</summary>
         public void Shake(float amount)
         {

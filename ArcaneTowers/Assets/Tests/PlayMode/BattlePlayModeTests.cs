@@ -153,6 +153,7 @@ namespace ArcaneTowers.Tests
             }
 
             CameraCapture.SavePng(Camera.main, Path.Combine(directory, "battle.png"));
+            CameraCapture.SavePng(Camera.main, Path.Combine(directory, "battle_wide.png"), 1600, 900); // широкий екран (ПК)
         }
     }
 }

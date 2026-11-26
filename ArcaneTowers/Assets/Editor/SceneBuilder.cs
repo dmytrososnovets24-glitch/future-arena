@@ -147,6 +147,7 @@ namespace ArcaneTowers.EditorTools
             AssetDatabase.SaveAssets();
 
             BuildScene(scene, data);
+            AtlasBuilder.BuildAll(); // пакування спрайтів в атласи: стиснення + плавне зменшення
 
             AssetDatabase.SaveAssets();
             Debug.Log("[Arcane Towers] Сцену зібрано: " + ScenePath);
@@ -225,10 +226,10 @@ namespace ArcaneTowers.EditorTools
             SetUnitLook(data.Sorceress, "Чарівниця", "Sorceress", 1.45f, magicBolt);
 
             // --- Карти ---
-            var warriorCard = UnitCard("Warrior", data.Warrior, 3, 1.25f, "Ельф-мечник: ближній бій, середні HP. Б'є наземні цілі й споруди.");
-            var archerCard = UnitCard("Archer", data.Archer, 3, 1.7f, "Стріляє з лука здалеку. Б'є наземні та повітряні цілі.");
-            var treantCard = UnitCard("Treant", data.Treant, 5, 1.15f, "Ходяче дерево: дуже міцний, атакує лише споруди.");
-            var sorceressCard = UnitCard("Sorceress", data.Sorceress, 4, 1.3f, "Левітує над полем, мало HP. Воїни й древень її не дістають.");
+            var warriorCard = UnitCard("Warrior", "Swordsman", data.Warrior, 3, "Ельф-мечник: ближній бій, середні HP. Б'є наземні цілі й споруди.");
+            var archerCard = UnitCard("Archer", "Archer", data.Archer, 3, "Стріляє з лука здалеку. Б'є наземні та повітряні цілі.");
+            var treantCard = UnitCard("Treant", "Treant", data.Treant, 5, "Ходяче дерево: дуже міцний, атакує лише споруди.");
+            var sorceressCard = UnitCard("Sorceress", "Sorceress", data.Sorceress, 4, "Левітує над полем, мало HP. Воїни й древень її не дістають.");
 
             var fireball = LoadOrCreate<FireballCardData>($"{DataFolder}/Cards/Fireball.asset", c =>
             {
@@ -238,7 +239,7 @@ namespace ArcaneTowers.EditorTools
             fireball.displayName = "Вогняна куля";
             fireball.description = "Палаюча брила: шкода по області. По спорудах — 35 %.";
             fireball.icon = CraftPixLibrary.Stone(51);
-            fireball.iconScale = 1.1f;
+            fireball.iconScale = 1f;
             fireball.color = Color.white;
             fireball.effectSprite = CraftPixLibrary.Stone(51);
             fireball.effectColor = Color.white;
@@ -256,9 +257,9 @@ namespace ArcaneTowers.EditorTools
             });
             heal.displayName = "Лікування";
             heal.description = "Відновлює HP своїм військам у зоні протягом 3 с.";
-            heal.icon = ArtLibrary.Particle("symbol_01");
-            heal.iconScale = 1.6f;
-            heal.color = new Color(0.45f, 1f, 0.55f);
+            heal.icon = SaveSprite($"{ArtFolder}/HealIcon.png", MakeHealIconTexture(), 256);
+            heal.iconScale = 1f;
+            heal.color = Color.white;
             heal.effectSprite = ArtLibrary.Particle("circle_03");
             heal.effectColor = new Color(0.45f, 1f, 0.55f, 0.6f);
             EditorUtility.SetDirty(heal);
@@ -303,7 +304,7 @@ namespace ArcaneTowers.EditorTools
             return look;
         }
 
-        private static UnitCardData UnitCard(string fileName, UnitData unit, int cost, float iconScale, string description)
+        private static UnitCardData UnitCard(string fileName, string character, UnitData unit, int cost, string description)
         {
             var card = LoadOrCreate<UnitCardData>($"{DataFolder}/Cards/{fileName}.asset", c =>
             {
@@ -312,11 +313,60 @@ namespace ArcaneTowers.EditorTools
             });
             card.displayName = unit.displayName;
             card.description = description;
-            card.icon = unit.look != null ? unit.look.Portrait : unit.sprite;
-            card.iconScale = iconScale;
+            card.icon = CraftPixLibrary.Portrait(character); // обрізаний портрет — без порожніх полів кадру
+            card.iconScale = 1f;
             card.color = Color.white;
             EditorUtility.SetDirty(card);
             return card;
+        }
+
+        /// <summary>
+        /// Іконка «Лікування»: зелена куля з м'яким світінням, темний контур і білий хрест —
+        /// у тому ж контурному мультяшному стилі, що й решта графіки.
+        /// </summary>
+        private static Texture2D MakeHealIconTexture()
+        {
+            const int size = 256;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var outline = new Color(0.06f, 0.16f, 0.08f);
+            var light = new Color(0.55f, 1f, 0.55f);
+            var dark = new Color(0.12f, 0.55f, 0.2f);
+            var glow = new Color(0.45f, 1f, 0.5f);
+            float c = size * 0.5f, radius = size * 0.36f;
+
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float px = x + 0.5f - c, py = y + 0.5f - c;
+                float d = Mathf.Sqrt(px * px + py * py);
+
+                // Світіння навколо кулі.
+                float glowAlpha = Mathf.Clamp01(1f - (d - radius) / (size * 0.13f)) * 0.55f;
+                Color color = new Color(glow.r, glow.g, glow.b, d > radius ? glowAlpha * glowAlpha : 0f);
+
+                // Куля: градієнт згори вниз + відблиск, темний контур.
+                float edge = Mathf.Clamp01(radius - d);
+                if (d <= radius)
+                {
+                    float t = Mathf.Clamp01((py + radius) / (2f * radius));
+                    Color fill = Color.Lerp(dark, light, t);
+                    float highlight = Mathf.Clamp01(1f - Vector2.Distance(new Vector2(px, py), new Vector2(-radius * 0.35f, radius * 0.4f)) / (radius * 0.45f));
+                    fill = Color.Lerp(fill, Color.white, highlight * 0.45f);
+                    if (d > radius - 9f) fill = outline;
+                    color = Color.Lerp(color, new Color(fill.r, fill.g, fill.b, 1f), Mathf.Clamp01(edge + 0.5f));
+                }
+
+                // Білий хрест з темним контуром.
+                float arm = radius * 0.62f, half = radius * 0.2f;
+                bool inCross = (Mathf.Abs(px) <= half && Mathf.Abs(py) <= arm) || (Mathf.Abs(py) <= half && Mathf.Abs(px) <= arm);
+                bool inCrossOutline = (Mathf.Abs(px) <= half + 7f && Mathf.Abs(py) <= arm + 7f) || (Mathf.Abs(py) <= half + 7f && Mathf.Abs(px) <= arm + 7f);
+                if (inCrossOutline && d < radius - 9f) color = outline;
+                if (inCross) color = Color.white;
+
+                texture.SetPixel(x, y, color);
+            }
+            texture.Apply();
+            return texture;
         }
 
         /// <summary>Стріла: дерев'яне древко, сталевий наконечник і оперення (вістря праворуч).</summary>

@@ -50,7 +50,7 @@ namespace ArcaneTowers.EditorTools
 
             // Земля поза полем — темніша, щоб арена читалася як плато.
             SpriteRenderer outside = SceneBuilder.CreateTiled("OutsideGround", root, CraftPixLibrary.Tile(TileGround),
-                new Vector2(0f, -3f), new Vector2(50f, 62f), SceneBuilder.OrderForestLayer);
+                new Vector2(0f, -3f), new Vector2(160f, 90f), SceneBuilder.OrderForestLayer); // з запасом — і для широкого екрана
             outside.color = new Color(0.55f, 0.5f, 0.48f);
 
             SceneBuilder.CreateTiled("Ground", root, CraftPixLibrary.Tile(TileGround), Vector2.zero,
@@ -118,6 +118,18 @@ namespace ArcaneTowers.EditorTools
                 SceneBuilder.OrderForestLayer + 1);
             SceneBuilder.CreateSprite("LavaFlow_R", edges, CraftPixLibrary.Layer("decor_1"), new Vector2(12.5f, -10f), 2.2f,
                 SceneBuilder.OrderForestLayer + 1, true);
+
+            // Далі від арени (видно на широкому екрані): рідкі скелі, камені й лавові ями.
+            string[] far = { "stone_6", "decor_7", "stone_5", "decor_6", "stone_4", "decor_3" };
+            for (float y = -24f; y <= 18f; y += 4.5f)
+            foreach (float sign in new[] { -1f, 1f })
+            {
+                float x = sign * (15f + (float)random.NextDouble() * 18f);
+                string name = far[random.Next(far.Length)];
+                SceneBuilder.CreateSprite("FarDecor", edges, CraftPixLibrary.Layer(name),
+                    new Vector2(x, y + (float)random.NextDouble() * 2f), 1.6f + (float)random.NextDouble() * 0.8f,
+                    SceneBuilder.OrderForestLayer + 2, random.NextDouble() < 0.5);
+            }
         }
 
         /// <summary>Декор на полі (дзеркально для обох половин, щоб поле було симетричним).</summary>

@@ -12,8 +12,15 @@ namespace ArcaneTowers
             RenderTexture previousTarget = camera.targetTexture;
             RenderTexture previousActive = RenderTexture.active;
 
+            // Розкладка під розмір знімка (вертикальний / широкий), а після знімка — назад під екран.
+            ResponsiveLayout layout = ResponsiveLayout.Instance;
+            if (layout != null) layout.Apply(width / (float)height);
+            Canvas.ForceUpdateCanvases();
+
             camera.targetTexture = renderTexture;
             camera.Render();
+
+            if (layout != null && Screen.height > 0) layout.Apply(Screen.width / (float)Screen.height);
 
             RenderTexture.active = renderTexture;
             var image = new Texture2D(width, height, TextureFormat.RGB24, false);
