@@ -100,7 +100,7 @@ namespace ArcaneTowers.Tests
             }
 
             Assert.Less(tower.Health.Current, tower.Health.Max, "Древень мав атакувати башту");
-            Assert.AreEqual(enemy.Health.Max, enemy.Health.Current, 0.01f, "Древень не б'є воїна");
+            Assert.AreEqual(enemy.Health.Max, enemy.Health.Current, 0.01f, "Мех не б'є ніндзя");
         }
 
         [UnityTest]
@@ -117,12 +117,12 @@ namespace ArcaneTowers.Tests
 
             Unit warrior = UnitSpawner.Instance.Spawn(warriorData, Team.Player, new Vector2(0f, -4f));
             yield return Wait(2f);
-            Assert.AreEqual(drone.Health.Max, drone.Health.Current, 0.01f, "Воїн не атакує повітряні цілі (чарівницю)");
+            Assert.AreEqual(drone.Health.Max, drone.Health.Current, 0.01f, "Ніндзя не атакує повітряні цілі (дрон)");
             Assert.IsTrue(warrior.Combat.Target == null || warrior.Combat.Target.Layer != UnitLayer.Air);
 
             UnitSpawner.Instance.Spawn(archerData, Team.Player, new Vector2(0f, -5f));
             yield return Wait(3f);
-            Assert.Less(drone.Health.Current, drone.Health.Max, "Лучник має збивати чарівницю");
+            Assert.Less(drone.Health.Current, drone.Health.Max, "Штурмовик має збивати дрон");
         }
 
         [UnityTest]

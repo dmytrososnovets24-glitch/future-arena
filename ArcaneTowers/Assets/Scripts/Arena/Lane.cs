@@ -30,13 +30,14 @@ namespace ArcaneTowers
         }
 
         /// <summary>
-        /// Номер першої точки, яка лежить попереду позиції (за напрямком наступу команди).
-        /// Використовується, щоб новий юніт не повертався назад до початку дороги.
+        /// Номер першої точки, яка лежить попереду позиції (за напрямком наступу команди). Рахується щоразу заново,
+        /// тому після бою осторонь дороги юніт не повертається до вже пройдених точок.
+        /// Нульова точка — біля власної фортеці: вона потрібна лише супернику, тому шукаємо з наступної.
         /// </summary>
         public int FindNextWaypointIndex(Vector2 position, Team team)
         {
             float forward = team.ForwardSign();
-            for (int i = 0; i < waypoints.Count; i++)
+            for (int i = 1; i < waypoints.Count; i++)
             {
                 Vector2 point = GetWaypoint(i, team);
                 if ((point.y - position.y) * forward > 0.2f)

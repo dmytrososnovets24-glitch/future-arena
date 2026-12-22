@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using NUnit.Framework;
 using UnityEngine;
@@ -9,44 +10,44 @@ namespace ArcaneTowers.Tests
 {
     /// <summary>
     /// Перевірка балансу (розділ 14: «немає однієї очевидно виграшної стратегії»).
-    /// Гравець-бот грає ЛИШЕ однією картою війська проти покращеного ШІ. Якщо якась одна карта
-    /// виграє майже завжди — баланс зламаний. Тест довгий, тому запускається окремо:
+    /// Гравець-бот ставить на одну карту війська проти покращеного ШІ. Якщо з якоюсь картою він
+    /// виграє завжди — баланс зламаний. Тест довгий, тому запускається окремо:
     /// Unity.exe ... -runTests -testPlatform PlayMode -testCategory Balance
     /// </summary>
     [Category("Balance")]
     public class BalanceSimulationTests
     {
-        private const int MatchesPerCard = 3;
+        private const int MatchesPerCard = 4;
 
-        /// <summary>Бот, який грає лише картами з однією назвою, щойно вистачає енергії.</summary>
-        private class SingleCardStrategy : IAIStrategy
+        /// <summary>
+        /// Бот грає улюблену карту, щойно вона в руці. За правилами колоди вона повертається через дві інші
+        /// карти, тому між її виходами бот грає найдешевше військо.
+        /// </summary>
+        private class FavouriteCardStrategy : IAIStrategy
         {
-            private readonly string cardName;
-            public SingleCardStrategy(string cardName) => this.cardName = cardName;
+            private readonly string favourite;
+            public FavouriteCardStrategy(string cardName) => favourite = cardName;
 
             public bool TryChooseAction(CardPlayer self, out AIAction action)
             {
-                for (int slot = 0; slot < self.Deck.Hand.Count; slot++)
-                {
-                    CardData card = self.Deck.Hand[slot];
-                    if (card.displayName != cardName || !self.Energy.CanSpend(card.cost)) continue;
-                    action = new AIAction(slot, BasicAIStrategy.RandomLanePosition(self.Team));
-                    return true;
-                }
-                action = default;
-                return false;
+                IReadOnlyList<CardData> hand = self.Deck.Hand;
+                CardData choice = hand.FirstOrDefault(card => card.displayName == favourite)
+                                  ?? hand.Where(card => !card.IsSpell).OrderBy(card => card.cost).First();
+
+                action = new AIAction(hand.ToList().IndexOf(choice), BasicAIStrategy.RandomLanePosition(self.Team));
+                return self.Energy.CanSpend(choice.cost);
             }
         }
 
         [TearDown]
         public void TearDown() => Time.timeScale = 1f;
 
-        [UnityTest, Explicit("Довга симуляція балансу — запускати окремо")]
-        public IEnumerator SingleCardSpam_DoesNotDominate()
+        [UnityTest, Timeout(600000), Explicit("Довга симуляція балансу — запускати окремо")]
+        public IEnumerator FavouriteCard_DoesNotDominate()
         {
-            string[] cards = { "Воїн", "Лучник", "Древень", "Чарівниця" };
+            string[] cards = { "Тінь", "Спектр", "Мех-01", "Оса" };
             var wins = new Dictionary<string, int>();
-            var report = new StringBuilder("[Arcane Towers] Баланс: одна карта проти покращеного ШІ\n");
+            var report = new StringBuilder("[Arcane Towers] Баланс: ставка на одну карту проти покращеного ШІ\n");
 
             foreach (string card in cards)
             {
@@ -57,7 +58,7 @@ namespace ArcaneTowers.Tests
                     CardPlayer player = TestScene.Side(Team.Player);
                     var bot = player.gameObject.AddComponent<AIController>();
                     bot.Init(player);
-                    bot.SetStrategy(new SingleCardStrategy(card));
+                    bot.SetStrategy(new FavouriteCardStrategy(card));
                     Time.timeScale = 20f;
 
                     float elapsed = 0f;
@@ -78,7 +79,7 @@ namespace ArcaneTowers.Tests
             Debug.Log(report.ToString());
 
             foreach (var pair in wins)
-                Assert.Less(pair.Value, MatchesPerCard, $"Спам картою «{pair.Key}» виграє завжди — треба поправити баланс");
+                Assert.Less(pair.Value, MatchesPerCard, $"Ставка на «{pair.Key}» виграє завжди — треба поправити баланс");
         }
     }
 }

@@ -5,21 +5,18 @@ using UnityEngine.InputSystem;
 namespace ArcaneTowers
 {
     /// <summary>
-    /// Керування гравця: вибір карти (клік по карті або клавіші 1–4) і установка кліком на полі.
-    /// Права кнопка миші або Esc — скасувати вибір. Сама гра карти йде через CardPlayer.
+    /// Керування гравця. Карту вибирають кліком або клавішами 1–4, а ставлять кліком на полі; можна й просто
+    /// перетягнути карту на поле. Права кнопка миші або Esc — скасувати вибір. Сама гра карти йде через CardPlayer.
     /// </summary>
     public class PlayerInputController : MonoBehaviour
     {
         [SerializeField] private CardPlayer player;
-        [SerializeField] private Camera worldCamera;
+        [SerializeField] private CameraRig cameraRig;
         [SerializeField] private UIManager ui;
-        [Tooltip("Підсвітка своєї половини поля, коли вибрано військо")]
-        [SerializeField] private SpriteRenderer placementHighlight;
-        [Tooltip("Коло під курсором: місце появи війська або радіус заклинання")]
-        [SerializeField] private SpriteRenderer cursorPreview;
+        [Tooltip("Підказка на полі: своя половина, коло під курсором, голограма юніта")]
+        [SerializeField] private PlacementGuide guide;
 
-        private static readonly Color ValidColor = new Color(0.4f, 1f, 0.5f, 0.35f);
-        private static readonly Color InvalidColor = new Color(1f, 0.3f, 0.3f, 0.35f);
+        private bool dragging;
 
         /// <summary>Номер вибраного слота руки або -1.</summary>
         public int SelectedSlot { get; private set; } = -1;
@@ -34,11 +31,25 @@ namespace ArcaneTowers
 
         public void ClearSelection() => SelectedSlot = -1;
 
+        /// <summary>Карту почали тягнути з руки.</summary>
+        public void BeginDrag(int slot)
+        {
+            if (SelectedSlot != slot) SelectSlot(slot);
+            dragging = true;
+        }
+
+        /// <summary>Карту відпустили: над полем — грає, над панеллю карт — просто лишається вибраною.</summary>
+        public void EndDrag()
+        {
+            dragging = false;
+            if (Mouse.current != null && SelectedSlot >= 0 && !PointerOverUi()) PlaySelected(PointerOnField());
+        }
+
         private void Update()
         {
             HandleKeyboard();
             HandleMouse();
-            UpdatePreview();
+            UpdateGuide();
         }
 
         private void HandleKeyboard()
@@ -50,13 +61,23 @@ namespace ArcaneTowers
             if (keyboard.digit2Key.wasPressedThisFrame) SelectSlot(1);
             if (keyboard.digit3Key.wasPressedThisFrame) SelectSlot(2);
             if (keyboard.digit4Key.wasPressedThisFrame) SelectSlot(3);
-            if (keyboard.escapeKey.wasPressedThisFrame) ClearSelection();
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                if (SelectedSlot >= 0) ClearSelection();
+                else
+                {
+                    var settings = FindFirstObjectByType<SettingsPanel>();
+                    if (settings != null && GameManager.Instance != null &&
+                        (GameManager.Instance.State == MatchState.Countdown || GameManager.Instance.State == MatchState.Playing))
+                        settings.TogglePause();
+                }
+            }
         }
 
         private void HandleMouse()
         {
             Mouse mouse = Mouse.current;
-            if (mouse == null || SelectedSlot < 0) return;
+            if (mouse == null || SelectedSlot < 0 || dragging) return;
 
             if (mouse.rightButton.wasPressedThisFrame)
             {
@@ -64,12 +85,12 @@ namespace ArcaneTowers
                 return;
             }
 
-            if (!mouse.leftButton.wasPressedThisFrame) return;
-            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return; // клік по UI
+            if (mouse.leftButton.wasPressedThisFrame && !PointerOverUi()) PlaySelected(PointerOnField());
+        }
 
-            Vector2 point = MouseWorldPosition(mouse);
+        private void PlaySelected(Vector2 point)
+        {
             CardData card = SelectedCard;
-
             PlayResult result = player.TryPlay(SelectedSlot, point);
             if (result != PlayResult.Success) GameEvents.RaisePlayRejected(result);
 
@@ -93,34 +114,23 @@ namespace ArcaneTowers
             }
         }
 
-        private void UpdatePreview()
+        private void UpdateGuide()
         {
             CardData card = SelectedCard;
-            Mouse mouse = Mouse.current;
-
-            if (placementHighlight != null)
-                placementHighlight.enabled = card != null && !card.IsSpell;
-
-            if (cursorPreview == null) return;
-
-            bool show = card != null && mouse != null;
-            cursorPreview.enabled = show;
-            if (!show) return;
-
-            Vector2 point = MouseWorldPosition(mouse);
-            cursorPreview.transform.position = point;
-
-            float diameter = card is SpellCardData spell ? spell.radius * 2f : 1.2f;
-            cursorPreview.transform.localScale = Vector3.one * diameter;
-
+            if (card == null || Mouse.current == null || PointerOverUi())
+            {
+                guide.Hide();
+                return;
+            }
+            Vector2 point = PointerOnField();
             bool valid = card.CanPlaceAt(point, player.Team) && player.Energy.CanSpend(card.cost);
-            cursorPreview.color = valid ? ValidColor : InvalidColor;
+            if (valid && card is UnitCardData army) point = Arena.FreeSpot(point, army.unit.bodyRadius); // стане поруч зі спорудою, а не в ній
+            guide.Show(card, point, valid);
         }
 
-        private Vector2 MouseWorldPosition(Mouse mouse)
-        {
-            Vector2 screen = mouse.position.ReadValue();
-            return worldCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -worldCamera.transform.position.z));
-        }
+        private static bool PointerOverUi() =>
+            EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+
+        private Vector2 PointerOnField() => cameraRig.ScreenToField(Mouse.current.position.ReadValue());
     }
 }

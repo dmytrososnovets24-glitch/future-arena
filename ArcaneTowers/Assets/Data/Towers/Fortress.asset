@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: Fortress
   m_EditorClassIdentifier: ArcaneTowers::ArcaneTowers.TowerData
   maxHp: 3000
-  bodyRadius: 1.5
+  bodyRadius: 2.3
   attackRange: 7.5
   damage: 80
   attackInterval: 1
   projectileSpeed: 14
-  projectilePrefab: {fileID: 2538553270169133683, guid: 154be566398a2604ca82b85c352b25c7, type: 3}
+  projectilePrefab: {fileID: 4326047018835782865, guid: 63f40cc0e099f334cb20b78eda272843, type: 3}
+  enemyProjectilePrefab: {fileID: 5764959013463202744, guid: 50b8e10c59ee32c468371af98d5add7e, type: 3}
   targets: 3

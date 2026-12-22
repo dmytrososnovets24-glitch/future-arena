@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -7,23 +8,26 @@ namespace ArcaneTowers.EditorTools
     /// <summary>
     /// Збірка гри для Windows: меню Tools → Arcane Towers → Build Windows (.exe)
     /// або з командного рядка: -executeMethod ArcaneTowers.EditorTools.BuildTools.BuildWindows
-    /// Результат: Builds/Windows/ArcaneTowers.exe (папка Builds не потрапляє в git).
+    /// Результат: Builds/Windows/FutureArena.exe (папка Builds не потрапляє в git).
     /// </summary>
     public static class BuildTools
     {
-        private const string OutputPath = "Builds/Windows/ArcaneTowers.exe";
+        private const string OutputPath = "Builds/Windows/FutureArena.exe";
 
         [MenuItem("Tools/Arcane Towers/Build Windows (.exe)")]
         public static void BuildWindows()
         {
             PlayerSettings.companyName = "Dmytro Sosnovets";
-            PlayerSettings.productName = "Arcane Towers";
+            PlayerSettings.productName = "Future Arena"; // нова назва гри (код лишився в просторі імен ArcaneTowers)
 
-            // Вертикальне вікно, як у мобільних тактичних іграх; розмір можна змінювати мишею.
+            // Вікно 16:9; розмір можна змінювати мишею — інтерфейс перебудується навіть під вертикальний екран.
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
-            PlayerSettings.defaultScreenWidth = 720;
-            PlayerSettings.defaultScreenHeight = 1280;
+            PlayerSettings.defaultScreenWidth = 1600;
+            PlayerSettings.defaultScreenHeight = 900;
             PlayerSettings.resizableWindow = true;
+            PlayerSettings.SplashScreen.show = false;
+            Texture2D icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Icons/AppIcon.png");
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any); // один для всіх розмірів
 
             var options = new BuildPlayerOptions
             {

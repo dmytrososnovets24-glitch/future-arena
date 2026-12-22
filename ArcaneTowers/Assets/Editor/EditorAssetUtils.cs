@@ -55,32 +55,6 @@ namespace ArcaneTowers.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        public static Texture2D MakeSquareTexture(int size)
-        {
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            var pixels = new Color[size * size];
-            for (int i = 0; i < pixels.Length; i++) pixels[i] = Color.white;
-            texture.SetPixels(pixels);
-            texture.Apply();
-            return texture;
-        }
-
-        public static Texture2D MakeCircleTexture(int size)
-        {
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            float radius = size * 0.5f;
-            var center = new Vector2(radius, radius);
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), center);
-                float alpha = Mathf.Clamp01(radius - distance); // згладжений край в 1 піксель
-                texture.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
-            }
-            texture.Apply();
-            return texture;
-        }
-
         /// <summary>Записує значення в приватне серіалізоване поле компонента.</summary>
         public static void SetField(Object target, string fieldName, object value)
         {
@@ -95,6 +69,11 @@ namespace ArcaneTowers.EditorTools
                 case float f: property.floatValue = f; break;
                 case int i: property.intValue = i; break;
                 case bool b: property.boolValue = b; break;
+                case string text: property.stringValue = text; break;
+                case Color color: property.colorValue = color; break;
+                case Vector2 v2: property.vector2Value = v2; break;
+                case Vector3 v3: property.vector3Value = v3; break;
+                case Vector4 v4: property.vector4Value = v4; break;
                 case Enum e: property.enumValueIndex = Array.IndexOf(Enum.GetValues(e.GetType()), e); break;
                 default: throw new ArgumentException($"Непідтримуваний тип для поля '{fieldName}'");
             }

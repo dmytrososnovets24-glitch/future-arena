@@ -39,5 +39,22 @@ namespace ArcaneTowers.Tests
             Assert.AreEqual(MatchRules.RoundHp(1500f), MatchRules.RoundHp(1500.0004f));
             Assert.AreEqual(1500, MatchRules.RoundHp(1499.6f));
         }
+
+        [Test]
+        public void HasCrossedBorder_OnlyTrueAfterCrossingCenterLine()
+        {
+            // Для синьої вежі (Player, y < 0): вороги на своїй половині (y > 0) ще НЕ перетнули кордон.
+            Assert.IsFalse(ArenaLayout.HasCrossedBorder(new UnityEngine.Vector2(-5f, 6f), Team.Player));
+            Assert.IsFalse(ArenaLayout.HasCrossedBorder(new UnityEngine.Vector2(-5f, 0.25f), Team.Player));
+            // На лінії кордону (y = 0) і на синій половині (y < 0) — перетнули.
+            Assert.IsTrue(ArenaLayout.HasCrossedBorder(new UnityEngine.Vector2(-5f, 0f), Team.Player));
+            Assert.IsTrue(ArenaLayout.HasCrossedBorder(new UnityEngine.Vector2(5f, -3.5f), Team.Player));
+
+            // Для червоної вежі (Enemy, y > 0): гравці на своїй половині (y < 0) ще НЕ перетнули кордон.
+            Assert.IsFalse(ArenaLayout.HasCrossedBorder(new UnityEngine.Vector2(5f, -7f), Team.Enemy));
+            Assert.IsFalse(ArenaLayout.HasCrossedBorder(new UnityEngine.Vector2(5f, -0.25f), Team.Enemy));
+            Assert.IsTrue(ArenaLayout.HasCrossedBorder(new UnityEngine.Vector2(5f, 0f), Team.Enemy));
+            Assert.IsTrue(ArenaLayout.HasCrossedBorder(new UnityEngine.Vector2(-5f, 4f), Team.Enemy));
+        }
     }
 }

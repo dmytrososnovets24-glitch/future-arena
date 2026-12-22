@@ -7,8 +7,6 @@ namespace ArcaneTowers
     {
         [Header("Заклинання")]
         public float radius = 2.5f;
-        public Sprite effectSprite;
-        public Color effectColor = Color.white;
 
         public override bool IsSpell => true;
 

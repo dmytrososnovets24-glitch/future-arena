@@ -85,7 +85,7 @@ namespace ArcaneTowers.Tests
             Assert.AreSame(enemyNear, found, "Має бути найближчий наземний ворог");
 
             Health foundAir = TargetRegistry.FindClosest(Vector2.zero, Team.Enemy, TargetMask.All, 5f);
-            Assert.AreSame(enemyAir, foundAir, "Лучник/башта бачать і повітряні цілі");
+            Assert.AreSame(enemyAir, foundAir, "Штурмовик і башта бачать і повітряні цілі");
 
             Assert.IsNull(TargetRegistry.FindClosest(new Vector2(-30f, 0f), Team.Enemy, TargetMask.All, 5f));
 

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace ArcaneTowers
 {
     /// <summary>
-    /// Характеристики типу юніта (Воїн, Лучник, Голем, Дрон).
+    /// Характеристики типу юніта (Тінь, Спектр, Мех-01, Оса).
     /// Щоб змінити параметр юніта — відкрийте ассет у Assets/Data/Units і змініть значення.
     /// </summary>
     [CreateAssetMenu(menuName = "Arcane Towers/Unit Data", fileName = "UnitData")]
@@ -25,6 +25,8 @@ namespace ArcaneTowers
         public float attackRange = 0.9f;
         [Tooltip("Радіус, у якому юніт помічає ворогів")]
         public float detectRange = 5.5f;
+        [Tooltip("Замах: стільки секунд минає від початку атаки до самого удару чи пострілу")]
+        public float attackWindup = 0.25f;
 
         [Header("Рух")]
         public float moveSpeed = 1.2f;
@@ -38,32 +40,23 @@ namespace ArcaneTowers
         [Header("Дальня атака (необов'язково)")]
         [Tooltip("Якщо вказано — юніт стріляє снарядами, інакше б'є впритул")]
         public Projectile projectilePrefab;
+        [Tooltip("Снаряд ворожого юніта (свого кольору)")]
+        public Projectile enemyProjectilePrefab;
         public float projectileSpeed = 10f;
 
-        [Header("Анімований вигляд (якщо задано — має перевагу над простим спрайтом)")]
-        [Tooltip("Анімації для гравця")]
-        public UnitLook look;
-        [Tooltip("Анімації для ворога (наприклад, перефарбовані в червоне)")]
-        public UnitLook enemyLook;
-
-        [Header("Простий вигляд")]
-        [Tooltip("Спрайт юніта (для гравця, або для обох команд, якщо enemySprite не задано)")]
-        public Sprite sprite;
-        [Tooltip("Окремий спрайт для ворога (наприклад, червона версія). Необов'язково")]
-        public Sprite enemySprite;
-        public Color color = Color.white;
-        [Tooltip("Наскільки підфарбовувати спрайт кольором команди (0 — не підфарбовувати)")]
-        [Range(0f, 1f)] public float teamTint;
-        public float visualScale = 0.8f;
-
-        /// <summary>Спрайт для конкретної команди.</summary>
-        public Sprite SpriteFor(Team team) =>
-            team == Team.Enemy && enemySprite != null ? enemySprite : sprite;
-
-        /// <summary>Анімації для конкретної команди (null — анімацій немає).</summary>
-        public UnitLook LookFor(Team team) =>
-            team == Team.Enemy && enemyLook != null ? enemyLook : look;
+        [Header("Вигляд")]
+        [Tooltip("3D-модель з анімацією: синя — для гравця")]
+        public UnitView view;
+        [Tooltip("Та сама модель у червоному — для ворога")]
+        public UnitView enemyView;
+        [Tooltip("Розмір моделі в бою")]
+        public float visualScale = 1.2f;
 
         public bool IsRanged => projectilePrefab != null;
+
+        public UnitView ViewFor(Team team) => team == Team.Enemy ? enemyView : view;
+
+        public Projectile ProjectileFor(Team team) =>
+            team == Team.Enemy && enemyProjectilePrefab != null ? enemyProjectilePrefab : projectilePrefab;
     }
 }

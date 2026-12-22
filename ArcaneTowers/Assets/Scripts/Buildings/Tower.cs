@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace ArcaneTowers
@@ -10,29 +8,9 @@ namespace ArcaneTowers
         Side      // захисна башта біля дороги
     }
 
-    /// <summary>Частина споруди з трьома станами: ціла, пошкоджена, зруйнована.</summary>
-    [Serializable]
-    public class DamageStateVisual
-    {
-        public SpriteRenderer renderer;
-        public Sprite intact;
-        public Sprite damaged;
-        public Sprite ruined;
-
-        public void Show(float healthFraction)
-        {
-            if (renderer == null) return;
-            Sprite sprite = healthFraction <= 0f ? ruined : healthFraction <= DamagedThreshold ? damaged : intact;
-            if (sprite != null) renderer.sprite = sprite;
-        }
-
-        /// <summary>Нижче цієї частки HP споруда виглядає пошкодженою.</summary>
-        public const float DamagedThreshold = 0.5f;
-    }
-
     /// <summary>
     /// Башта або фортеця: автоматично стріляє в найближчу ворожу ціль у своєму радіусі.
-    /// Вигляд змінюється з HP: ціла → пошкоджена (з тріщинами) → руїна.
+    /// Тут лише правила; гармати, броню, що відлітає, і вибухи показує 3D-модель — TowerView.
     /// </summary>
     [RequireComponent(typeof(Health))]
     public class Tower : MonoBehaviour
@@ -41,69 +19,74 @@ namespace ArcaneTowers
         [SerializeField] private TowerType type;
         [SerializeField] private LaneSide lane;
         [SerializeField] private TowerData data;
-        [SerializeField] private Transform firePoint;
-        [Tooltip("Частини споруди, що змінюють вигляд при пошкодженні")]
-        [SerializeField] private List<DamageStateVisual> visuals = new List<DamageStateVisual>();
-        [Tooltip("Кадри хмари пилу при руйнуванні (необов'язково)")]
-        [SerializeField] private Sprite[] destroyEffectFrames;
+        [SerializeField] private TowerView view;
 
         private Health health;
         private float cooldown;
+        private float lastHp;
 
         public Team Team => team;
         public TowerType Type => type;
         public LaneSide Lane => lane;
         public Health Health => health;
+        public TowerView View => view;
+
+        /// <summary>Найближча ціль у радіусі (оновлюється щокадру; null — цілі немає). За нею стежать гармати.</summary>
+        public Health Target { get; private set; }
 
         private void Awake()
         {
             health = GetComponent<Health>();
             health.Setup(team, UnitLayer.Building, data.maxHp, data.bodyRadius);
+            health.AimHeight = view.Height * 0.4f;
+            health.Top = view.Height;
+            lastHp = health.Current;
             health.Changed += OnHealthChanged;
             health.Died += OnDied;
+            view.Init(team, transform.position, new Vector2(0f, team == Team.Player ? 1f : -1f));
         }
 
         private void Update()
         {
             if (!health.IsAlive) return;
 
-            cooldown -= Time.deltaTime;
-            if (cooldown > 0f) return;
-
             // Щоразу беремо найближчу допустиму ціль у радіусі (вимога розділу 3).
-            Health target = TargetRegistry.FindClosest(
+            Target = TargetRegistry.FindClosest(
                 transform.position, team.Opponent(), data.targets, data.attackRange);
 
-            if (target != null)
-            {
-                Fire(target);
-                cooldown = data.attackInterval;
-            }
+            cooldown -= Time.deltaTime;
+            if (cooldown > 0f || Target == null) return;
+
+            Fire(Target);
+            cooldown = data.attackInterval;
+        }
+
+        private void LateUpdate()
+        {
+            bool aiming = health.IsAlive && Target != null && Target.IsAlive;
+            view.Tick(aiming, aiming ? Target.SurfacePoint(transform.position) : Vector3.zero, Time.deltaTime);
         }
 
         private void Fire(Health target)
         {
-            Vector3 origin = firePoint != null ? firePoint.position : transform.position;
-            Projectile projectile = Instantiate(data.projectilePrefab, origin, Quaternion.identity);
+            view.Fire(target.SurfacePoint(transform.position));
+            Projectile projectile = Instantiate(data.ProjectileFor(team), view.ShotOrigin, Quaternion.identity);
             projectile.Launch(target, data.damage, data.projectileSpeed);
             GameEvents.RaiseTowerFired(this);
         }
 
         private void OnHealthChanged(Health h)
         {
-            float fraction = h.Max > 0f ? h.Current / h.Max : 0f;
-            foreach (DamageStateVisual visual in visuals) visual.Show(fraction);
+            // Звідки влучили, правила не знають; найімовірніше — від найближчого ворога.
+            Vector2 from = Target != null ? Target.transform.position : transform.position + (Vector3)Random.insideUnitCircle;
+            view.SetHealth(h.Fraction, h.Current < lastHp, from);
+            lastHp = h.Current;
         }
 
         private void OnDied(Health _)
         {
-            foreach (DamageStateVisual visual in visuals) visual.Show(0f);
-
-            if (destroyEffectFrames != null && destroyEffectFrames.Length > 0)
-                SpriteSequence.Spawn(destroyEffectFrames, transform.position + Vector3.up * 0.6f, data.bodyRadius * 4.5f,
-                    new Color(0.85f, 0.8f, 0.72f, 0.95f), 14f);
-
-            Debug.Log($"[Arcane Towers] Зруйновано: {name}");
+            view.Collapse();
+            Debug.Log($"[Future Arena] Зруйновано: {name}");
             GameEvents.RaiseTowerDestroyed(this);
         }
 

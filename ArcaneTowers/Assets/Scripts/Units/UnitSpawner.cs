@@ -17,6 +17,7 @@ namespace ArcaneTowers
 
         public Unit Spawn(UnitData data, Team team, Vector2 position)
         {
+            position = Arena.FreeSpot(position, data.bodyRadius);
             Lane lane = Arena.Instance.ClosestLane(position);
 
             Unit unit = Instantiate(unitPrefab, position, Quaternion.identity, unitsRoot);

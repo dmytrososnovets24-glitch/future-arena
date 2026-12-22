@@ -18,6 +18,8 @@ namespace ArcaneTowers
         public static event Action<Tower> TowerDestroyed;
         /// <summary>Снаряд влучив у ціль у точці.</summary>
         public static event Action<Vector2> ProjectileHit;
+        /// <summary>HP змінилося: delta &lt; 0 — шкода, delta &gt; 0 — лікування (для чисел над головою).</summary>
+        public static event Action<Health, float> HealthDelta;
 
         // --- Карти й заклинання ---
         public static event Action<Team, CardData, Vector2> CardPlayed;
@@ -33,6 +35,7 @@ namespace ArcaneTowers
         public static void RaiseTowerFired(Tower tower) => TowerFired?.Invoke(tower);
         public static void RaiseTowerDestroyed(Tower tower) => TowerDestroyed?.Invoke(tower);
         public static void RaiseProjectileHit(Vector2 position) => ProjectileHit?.Invoke(position);
+        public static void RaiseHealthDelta(Health health, float delta) => HealthDelta?.Invoke(health, delta);
 
         public static void RaiseCardPlayed(Team team, CardData card, Vector2 position) =>
             CardPlayed?.Invoke(team, card, position);
@@ -50,6 +53,7 @@ namespace ArcaneTowers
             TowerFired = null;
             TowerDestroyed = null;
             ProjectileHit = null;
+            HealthDelta = null;
             CardPlayed = null;
             FireballExploded = null;
             CardSelected = null;

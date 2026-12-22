@@ -12,22 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72fcd078028ab0941a4e7145bbc9001d, type: 3}
   m_Name: Warrior
   m_EditorClassIdentifier: ArcaneTowers::ArcaneTowers.UnitData
-  displayName: "\u0412\u043E\u0457\u043D"
+  displayName: "\u0422\u0456\u043D\u044C"
   maxHp: 750
-  bodyRadius: 0.4
+  bodyRadius: 0.5
   damage: 95
   attackInterval: 1.1
   attackRange: 0.9
   detectRange: 5.5
+  attackWindup: 0.22
   moveSpeed: 1.3
   layer: 0
   targets: 5
   projectilePrefab: {fileID: 0}
+  enemyProjectilePrefab: {fileID: 0}
   projectileSpeed: 10
-  look: {fileID: 11400000, guid: 005695da30805c446b8e79677f9e3cc7, type: 2}
-  enemyLook: {fileID: 11400000, guid: 5324bfa96106767458941f0bc2737e64, type: 2}
-  sprite: {fileID: 21300000, guid: 8800e2eeb270804489bb95aee1b5e0e1, type: 3}
-  enemySprite: {fileID: 21300000, guid: a6383f4d8d3edff409cf2169673bd18c, type: 3}
-  color: {r: 1, g: 1, b: 1, a: 1}
-  teamTint: 0
-  visualScale: 1.7
+  view: {fileID: 7606716132272655610, guid: a4f28e787ee78754fbc75ffa7b108208, type: 3}
+  enemyView: {fileID: 144827156502863224, guid: bfba731fe583afc4f8c4ddb74b5e0297, type: 3}
+  visualScale: 1.28

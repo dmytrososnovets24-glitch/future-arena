@@ -1,42 +1,35 @@
-# Ліцензії графіки та звуку
+# Ліцензії графіки, шрифту та звуку
 
-## Основна графіка — CraftPix.net (безкоштовні пакети)
+## Графіка — власна
 
-Ліцензія Freebie (https://craftpix.net/file-licenses/): дозволено використовувати й змінювати в особистих
-і комерційних проєктах та поширювати готову гру. **Заборонено поширювати самі файли графіки** (PNG/AI/EPS),
-тому репозиторій із цими файлами не можна робити публічним. Зазначення автора не обов'язкове.
+Усі 3D-моделі, матеріали, шейдери, іконки й інтерфейс створює код проєкту:
 
-| Пакет | Звідки | Що використано | Папка в проєкті |
-|---|---|---|---|
-| Free 2D Fantasy Elf Warrior Character Sprites | https://craftpix.net/freebies/free-2d-fantasy-elf-warrior-character-sprites/ | юніти: Воїн (ельф-мечник), Лучник, Древень, Чарівниця — анімації й надгробки | `Assets/Art/CraftPix/Elves` |
-| Free Castle 2D Game Assets | https://craftpix.net/freebies/free-castle-2d-game-assets/ | вежі та фортеця (3 стани руйнування), стіни | `Assets/Art/CraftPix/Castle` |
-| Free Stone Tower Game Assets | https://craftpix.net/freebies/free-stone-tower-game-assets/ | снаряд башт (камінь), палаюча брила й вибух Вогняної кулі | `Assets/Art/CraftPix/StoneTower` |
-| Free Tower Defense 2D Vector TileSet | https://craftpix.net/freebies/free-tower-defense-2d-vector-tileset/ | вулканічна арена: ґрунт, дороги, лавова річка, мости, скелі, декор | `Assets/Art/CraftPix/Volcano` |
+| Що | Де код | Де результат |
+|---|---|---|
+| Юніти, споруди, арена, ангар | `Assets/Editor/Modeling` | `Assets/Art/Models`, `Assets/Prefabs` |
+| Портрети карт, скрині, значки, іконка гри | `Assets/Editor/Modeling/IconStudio.cs` (знімки власних моделей) | `Assets/Art/Icons` |
+| Панелі, кнопки, смужки | `Assets/Scripts/UI/Kit`, `Assets/Editor/Ui` | малюються під час гри |
 
-## Ефекти, інтерфейс і звуки — Kenney.nl (CC0)
+Сторонніх моделей, текстур і зображень немає.
 
-Ліцензія **Creative Commons Zero (CC0 1.0)**: вільне використання без обмежень.
-https://creativecommons.org/publicdomain/zero/1.0/
+## Музика та звуки — власні
 
-| Пакет | Звідки | Що використано | Папка в проєкті |
-|---|---|---|---|
-| Particle Pack | https://kenney.nl/assets/particle-pack | магічні снаряди, іскри, кільця, лікування | `Assets/Art/Kenney/Particles` |
-| Smoke Particles | https://kenney.nl/assets/smoke-particles | хмари пилу | `Assets/Art/Kenney/Smoke` |
-| UI Pack | https://kenney.nl/assets/ui-pack | кнопки меню, паузи й результату | `Assets/Art/Kenney/UI` |
-| Impact Sounds | https://kenney.nl/assets/impact-sounds | удари, влучання, руйнування | `Assets/Audio/Kenney/Impact` |
-| Interface Sounds | https://kenney.nl/assets/interface-sounds | кліки, вибір карти, помилка | `Assets/Audio/Kenney/Interface` |
-| Music Jingles | https://kenney.nl/assets/music-jingles | мелодії перемоги та поразки | `Assets/Audio/Kenney/Jingles` |
+Синтезовані кодом `Assets/Editor/Audio`: мелодії записано нотами (`Music.cs`), ефекти — формулами (`SoundDesign.cs`).
+Готових записів і семплів немає. Файли — `Assets/Audio`.
 
-## Музика
+## Шрифт — Rubik (SIL Open Font License 1.1)
 
-Автор **RandomMind**, OpenGameArt.org, ліцензія **CC0** (вільне використання, авторство бажане, але не обов'язкове).
+Автори — The Rubik Project Authors (https://github.com/googlefonts/rubik), файл узято з
+https://github.com/google/fonts/tree/main/ofl/rubik. Ліцензія OFL дозволяє використовувати шрифт у грі, змінювати
+його й поширювати разом із грою; зарезервованої назви шрифт не має. Текст ліцензії — `Assets/Fonts/OFL.txt`.
 
-| Трек | Звідки | Де звучить | Файл у проєкті |
-|---|---|---|---|
-| Medieval: Market Day (loop) | https://opengameart.org/content/medieval-market-day | основна частина бою | `Assets/Audio/Music/BattleLoop_MarketDay.mp3` |
-| Medieval: Minstrel Dance | https://opengameart.org/content/medieval-minstrel-dance | остання хвилина (енергія ×2) | `Assets/Audio/Music/FinalMinute_MinstrelDance.mp3` |
+| Файл | Що це |
+|---|---|
+| `ArtSource/fonts/Rubik-VariableFont_wght.ttf` | оригінальний змінний шрифт (усі товщини в одному файлі) |
+| `Assets/Fonts/Resources/Rubik-Medium.ttf`, `Rubik-Bold.ttf` | статичні копії товщини 500 і 700, зроблені скриптом `ArtSource/make_fonts.py` (Unity показує змінний шрифт лише найтоншим) |
 
-## Власні зміни
-- Червоні (ворожі) версії ельфів, надгробків і прапорів на вежах (`Assets/Art/CraftPix/Generated`) створюються
-  автоматично з оригінальних зелених перефарбуванням відтінку (див. `CraftPixLibrary.RecolorGreenToRed`).
-- Стрілу лучника та службові фігури (`Assets/Art/Placeholder`) намальовано кодом проєкту.
+## Ресурси попередніх версій
+
+У попередніх версіях гри були пакети CraftPix.net (ліцензія Freebie), графіка та звуки Kenney.nl (CC0) і музика
+RandomMind з OpenGameArt.org (CC0). У грі їх більше немає. Ліцензія CraftPix забороняє поширювати самі файли графіки, а
+вони лишилися в історії git, тому репозиторій не можна робити публічним.

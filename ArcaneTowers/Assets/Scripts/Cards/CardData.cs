@@ -16,8 +16,6 @@ namespace ArcaneTowers
         [Header("Вигляд у руці")]
         public Sprite icon;
         public Color color = Color.white;
-        [Tooltip("Збільшення іконки на карті (для спрайтів із великими прозорими полями)")]
-        public float iconScale = 1f;
 
         public abstract bool IsSpell { get; }
 

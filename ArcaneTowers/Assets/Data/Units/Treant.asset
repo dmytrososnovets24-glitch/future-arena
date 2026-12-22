@@ -12,22 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72fcd078028ab0941a4e7145bbc9001d, type: 3}
   m_Name: Treant
   m_EditorClassIdentifier: ArcaneTowers::ArcaneTowers.UnitData
-  displayName: "\u0414\u0440\u0435\u0432\u0435\u043D\u044C"
+  displayName: "\u041C\u0435\u0445-01"
   maxHp: 2600
-  bodyRadius: 0.65
+  bodyRadius: 1.4
   damage: 160
   attackInterval: 1.6
-  attackRange: 1
+  attackRange: 2
   detectRange: 7
+  attackWindup: 0.5
   moveSpeed: 0.7
   layer: 0
   targets: 4
   projectilePrefab: {fileID: 0}
+  enemyProjectilePrefab: {fileID: 0}
   projectileSpeed: 10
-  look: {fileID: 11400000, guid: 358e2f339929c464da1d3c5a2b6e110e, type: 2}
-  enemyLook: {fileID: 11400000, guid: 2c70dcece6e2b7441a5bf88bdaf88110, type: 2}
-  sprite: {fileID: 21300000, guid: c56d3b49443611c418c839eacaaaa109, type: 3}
-  enemySprite: {fileID: 21300000, guid: 9306f2b9c30d7304799b93c0aff7cfea, type: 3}
-  color: {r: 1, g: 1, b: 1, a: 1}
-  teamTint: 0
-  visualScale: 1.75
+  view: {fileID: 1073321021239667110, guid: 5444b6d3e9d0fd64a949c613de3daae9, type: 3}
+  enemyView: {fileID: 6205818170531920605, guid: 59430ff0ddef238468af83fa6c415103, type: 3}
+  visualScale: 1.15

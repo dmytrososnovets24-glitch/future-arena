@@ -31,10 +31,6 @@ namespace ArcaneTowers.Tests
             yield return new WaitForSecondsRealtime(0.3f);
             Assert.AreEqual(before, MatchTimer.Instance.Remaining, 0.01f, "На паузі таймер стоїть");
 
-            string dir = System.Environment.GetEnvironmentVariable("ARCANE_CAPTURE_DIR");
-            if (!string.IsNullOrEmpty(dir))
-                CameraCapture.SavePng(Camera.main, System.IO.Path.Combine(dir, "settings.png"));
-
             Panel.Close();
             Assert.IsFalse(GameManager.Instance.IsPaused);
             Assert.AreEqual(1f, Time.timeScale, 0.001f);

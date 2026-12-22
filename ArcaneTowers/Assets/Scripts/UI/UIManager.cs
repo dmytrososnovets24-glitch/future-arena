@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace ArcaneTowers
 {
     /// <summary>
-    /// Інтерфейс гравця: таймер, енергія, 4 карти в руці, наступна карта, підказки.
+    /// Інтерфейс бою: таймер, енергія, 4 карти в руці, наступна карта, підказки.
     /// HP споруд показують смужки й числа над самими баштами (HealthBar).
     /// </summary>
     public class UIManager : MonoBehaviour
@@ -14,42 +14,52 @@ namespace ArcaneTowers
         [SerializeField] private MatchTimer timer;
         [SerializeField] private CardPlayer player;
         [SerializeField] private PlayerInputController input;
+        [Tooltip("Усе, що видно лише під час бою")]
+        [SerializeField] private GameObject battleRoot;
 
         [Header("Таймер")]
         [SerializeField] private Text timerText;
-        [SerializeField] private Text doubleEnergyText;
-        [Tooltip("Великий відлік 3-2-1 по центру екрана")]
-        [SerializeField] private Text countdownText;
+        [Tooltip("Плашка «Енергія ×2» (остання хвилина)")]
+        [SerializeField] private GameObject doubleEnergyChip;
 
         [Header("Енергія")]
-        [SerializeField] private Image energyFill;
+        [SerializeField] private TechBar energyBar;
         [SerializeField] private Text energyText;
+        [Tooltip("Шестикутник із числом: підскакує, коли додається одиниця")]
+        [SerializeField] private RectTransform energyBadge;
 
         [Header("Карти")]
         [SerializeField] private CardView[] cardViews;
         [SerializeField] private Image nextCardIcon;
 
         [Header("Підказка")]
+        [SerializeField] private CanvasGroup hintGroup;
         [SerializeField] private Text hintText;
         [SerializeField] private float hintDuration = 1.6f;
 
+        private static readonly Color EnergyLow = new Color(0.35f, 0.30f, 1f), EnergyHigh = new Color(0.72f, 0.42f, 1f);
+        private static readonly Color DoubleLow = new Color(1f, 0.42f, 0.12f), DoubleHigh = new Color(1f, 0.78f, 0.25f);
+
         private float hintTimer;
+        private int shownEnergy = -1;
+        private Spring badge;
 
         private void Start()
         {
-            for (int i = 0; i < cardViews.Length; i++)
-                cardViews[i].Init(i, input);
-
-            hintText.text = string.Empty;
+            for (int i = 0; i < cardViews.Length; i++) cardViews[i].Init(i, input);
+            hintGroup.alpha = 0f;
         }
 
         private void Update()
         {
-            UpdateCountdown();
+            bool battle = game.State != MatchState.Menu && !MatchCamera.MenuOnScreen;
+            if (battleRoot.activeSelf != battle) battleRoot.SetActive(battle);
+            UpdateHint();
+            if (!battle) return;
+
             UpdateTimer();
             UpdateEnergy();
             UpdateCards();
-            UpdateHint();
         }
 
         public void ShowHint(string message)
@@ -58,66 +68,46 @@ namespace ArcaneTowers
             hintTimer = hintDuration;
         }
 
-        private void UpdateCountdown()
-        {
-            if (game.State == MatchState.Countdown)
-            {
-                countdownText.enabled = true;
-                countdownText.text = Mathf.CeilToInt(game.CountdownRemaining).ToString();
-                // Кожна цифра «вистрибує» і зменшується.
-                float fraction = game.CountdownRemaining - Mathf.Floor(game.CountdownRemaining);
-                countdownText.transform.localScale = Vector3.one * (0.8f + fraction * 0.5f);
-            }
-            else if (game.State == MatchState.Playing && game.PlayingTime < 0.8f)
-            {
-                countdownText.enabled = true;
-                countdownText.text = "В бій!";
-                countdownText.transform.localScale = Vector3.one;
-            }
-            else
-            {
-                countdownText.enabled = false;
-            }
-        }
-
         private void UpdateTimer()
         {
             timerText.text = MatchTimer.Format(timer.Remaining);
             bool lastMinute = timer.IsLastMinute && timer.IsRunning;
-            timerText.color = lastMinute ? new Color(1f, 0.45f, 0.35f) : Color.white;
-            doubleEnergyText.enabled = lastMinute;
+            timerText.color = lastMinute ? new Color(1f, 0.62f, 0.36f) : Color.white;
+            // Останні десять секунд цифри «б'ються» щосекунди.
+            float beat = timer.IsRunning && timer.Remaining < 10f ? timer.Remaining - Mathf.Floor(timer.Remaining) : 0f;
+            timerText.transform.localScale = Vector3.one * (1f + beat * beat * 0.28f);
+            doubleEnergyChip.SetActive(lastMinute);
         }
 
         private void UpdateEnergy()
         {
             EnergySystem energy = player.Energy;
-            energyFill.fillAmount = energy.Current / energy.Max;
-            energyText.text = energy.Whole.ToString();
+            energyBar.Value = energy.Current / energy.Max;
+            bool fast = timer.IsLastMinute && timer.IsRunning;
+            energyBar.SetColors(fast ? DoubleLow : EnergyLow, fast ? DoubleHigh : EnergyHigh);
+
+            if (energy.Whole != shownEnergy)
+            {
+                if (energy.Whole > shownEnergy && shownEnergy >= 0) badge.Kick(4f);
+                shownEnergy = energy.Whole;
+                energyText.text = shownEnergy.ToString();
+            }
+            badge.Step(0f, 3.5f, 0.35f, RealTime.Delta);
+            energyBadge.localScale = Vector3.one * (1f + badge.Value * 0.5f);
         }
 
         private void UpdateCards()
         {
             Deck deck = player.Deck;
             for (int i = 0; i < cardViews.Length; i++)
-            {
-                CardData card = deck.Hand[i];
-                cardViews[i].Show(card, player.Energy.CanSpend(card.cost), input.SelectedSlot == i);
-            }
-
-            CardData next = deck.Next;
-            nextCardIcon.sprite = next.icon;
-            nextCardIcon.color = next.color;
-            nextCardIcon.transform.localScale = Vector3.one * next.iconScale;
+                cardViews[i].Show(deck.Hand[i], player.Energy.Current, input.SelectedSlot == i);
+            nextCardIcon.sprite = deck.Next.icon;
         }
 
         private void UpdateHint()
         {
-            if (hintTimer <= 0f) return;
-
-            hintTimer -= Time.deltaTime;
-            Color c = hintText.color;
-            hintText.color = new Color(c.r, c.g, c.b, Mathf.Clamp01(hintTimer / 0.4f));
-            if (hintTimer <= 0f) hintText.text = string.Empty;
+            if (hintTimer > 0f) hintTimer -= RealTime.Delta;
+            hintGroup.alpha = Mathf.MoveTowards(hintGroup.alpha, hintTimer > 0f ? 1f : 0f, RealTime.Delta * 7f);
         }
     }
 }

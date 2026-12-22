@@ -21,10 +21,15 @@ namespace ArcaneTowers
 
         [SerializeField] private MatchTimer timer;
         [SerializeField] private float countdownSeconds = 3f;
-        [Tooltip("За скільки секунд гра плавно сповільнюється до зупинки після кінця матчу")]
+        [Header("Кінець матчу")]
+        [Tooltip("Уповільнення, з яким видно вибух фортеці")]
+        [SerializeField] private float slowMotionScale = 0.55f;
+        [SerializeField] private float slowMotionSeconds = 3.2f;
+        [Tooltip("Як плавно змінюється швидкість гри")]
         [SerializeField] private float endSlowdownSeconds = 0.8f;
 
         private Tower[] towers;
+        private float endedFor;
 
         public MatchState State { get; private set; }
 
@@ -43,6 +48,12 @@ namespace ArcaneTowers
             Instance = this;
             Time.timeScale = 1f;
             towers = FindObjectsByType<Tower>(FindObjectsSortMode.None);
+            CountdownRemaining = countdownSeconds;
+
+            // Після «Грати знову» меню не показуємо — одразу новий матч. Стан задаємо в Awake, бо камера й меню
+            // читають його вже у своєму Start.
+            State = GameSettings.SkipMenuOnce ? MatchState.Countdown : MatchState.Menu;
+            GameSettings.SkipMenuOnce = false;
         }
 
         private void OnEnable()
@@ -55,22 +66,6 @@ namespace ArcaneTowers
         {
             GameEvents.TowerDestroyed -= OnTowerDestroyed;
             timer.Finished -= OnTimeUp;
-        }
-
-        private void Start()
-        {
-            CountdownRemaining = countdownSeconds;
-
-            // Після «Грати знову» меню не показуємо — одразу новий матч.
-            if (GameSettings.SkipMenuOnce)
-            {
-                GameSettings.SkipMenuOnce = false;
-                State = MatchState.Countdown;
-            }
-            else
-            {
-                State = MatchState.Menu;
-            }
         }
 
         /// <summary>Кнопка «Грати» в головному меню.</summary>
@@ -118,9 +113,11 @@ namespace ArcaneTowers
                     break;
 
                 case MatchState.Ended:
-                    // Ефект «слоу-мо» після кінця матчу.
-                    Time.timeScale = Mathf.MoveTowards(Time.timeScale, 0f,
-                        Time.unscaledDeltaTime / Mathf.Max(0.01f, endSlowdownSeconds));
+                    // Ефект «слоу-мо»: спершу час сповільнюється, щоб було видно вибух фортеці, потім зупиняється.
+                    endedFor += RealTime.Delta;
+                    bool showing = Result.Reason == MatchEndReason.FortressDestroyed && endedFor < slowMotionSeconds;
+                    Time.timeScale = Mathf.MoveTowards(Time.timeScale, showing ? slowMotionScale : 0f,
+                        RealTime.Delta / Mathf.Max(0.01f, endSlowdownSeconds));
                     break;
             }
         }
@@ -168,10 +165,14 @@ namespace ArcaneTowers
         {
             State = MatchState.Ended;
             timer.Stop();
+            foreach (Tower tower in towers) tower.Health.IsProtected = true; // бій у сповільненому фіналі рахунку не змінить
 
             Result = CreateSnapshot();
             Result.Outcome = outcome;
             Result.Reason = reason;
+
+            if (!PlayerProgress.SuppressMatchRecording)
+                PlayerProgress.RecordMatchResult(Result);
 
             Debug.Log($"[Arcane Towers] Кінець матчу: {outcome} ({reason})");
             MatchEnded?.Invoke(Result);

@@ -14,6 +14,8 @@ namespace ArcaneTowers.Tests
         /// </summary>
         public static IEnumerator Load(bool disableAi = true, bool startMatch = false, bool stayInMenu = false)
         {
+            PlayerProgress.SuppressMatchRecording = true;
+            AudioListener.volume = 0f; // тести працюють беззвучно
             GameSettings.SkipMenuOnce = false;
             GameSettings.Difficulty = AIDifficulty.Normal;
             SceneManager.LoadScene("Main");

@@ -11,7 +11,7 @@ namespace ArcaneTowers
     /// </summary>
     public class BasicAIStrategy : IAIStrategy
     {
-        /// <summary>Мінімум ворогів у зоні, щоб кидати Вогняну кулю.</summary>
+        /// <summary>Мінімум ворогів у зоні, щоб викликати «Орбітальний удар».</summary>
         private const int FireballMinTargets = 2;
 
         public bool TryChooseAction(CardPlayer self, out AIAction action)

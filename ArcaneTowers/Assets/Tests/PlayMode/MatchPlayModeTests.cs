@@ -1,5 +1,4 @@
 using System.Collections;
-using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -14,8 +13,6 @@ namespace ArcaneTowers.Tests
         public void TearDown() => Time.timeScale = 1f;
 
         private static Tower FindTower(string name) => GameObject.Find(name).GetComponent<Tower>();
-
-        private static string CaptureDir => System.Environment.GetEnvironmentVariable("ARCANE_CAPTURE_DIR");
 
         [UnityTest]
         public IEnumerator Countdown_BlocksCards_ThenMatchStarts()
@@ -43,6 +40,19 @@ namespace ArcaneTowers.Tests
             Assert.AreEqual(MatchOutcome.PlayerWin, GameManager.Instance.Result.Outcome);
             Assert.AreEqual(MatchEndReason.FortressDestroyed, GameManager.Instance.Result.Reason);
             Assert.IsFalse(MatchTimer.Instance.IsRunning);
+        }
+
+        /// <summary>Поки фортеця вибухає у сповільненні, юніти ще б'ються, але рахунок уже не змінюється.</summary>
+        [UnityTest]
+        public IEnumerator AfterMatchEnds_ScoreStaysTheSame()
+        {
+            yield return TestScene.Load(startMatch: true);
+            FindTower("Fortress_Enemy").Health.TakeDamage(100000f);
+            FindTower("Tower_Enemy_Left").Health.TakeDamage(100000f);
+            yield return null;
+
+            Assert.IsTrue(FindTower("Tower_Enemy_Left").Health.IsAlive);
+            Assert.AreEqual(1, GameManager.Instance.Result.DestroyedByPlayer);
         }
 
         [UnityTest]
@@ -96,6 +106,7 @@ namespace ArcaneTowers.Tests
             Assert.AreEqual(MatchState.Countdown, GameManager.Instance.State);
             Assert.IsTrue(FindTower("Fortress_Enemy").Health.IsAlive);
             Assert.AreEqual(5f, TestScene.Side(Team.Player).Energy.Current, 0.01f);
+            Assert.Greater(CameraRig.Instance.Camera.fieldOfView, 5f, "камера має одразу дивитися на поле");
         }
 
         [UnityTest]
@@ -183,15 +194,9 @@ namespace ArcaneTowers.Tests
             playerAi.Init(TestScene.Side(Team.Player));
             Time.timeScale = 20f;
 
-            bool captured = false;
             float elapsed = 0f;
             while (GameManager.Instance.State != MatchState.Ended && elapsed < 260f)
             {
-                if (!captured && elapsed > 70f && !string.IsNullOrEmpty(CaptureDir))
-                {
-                    CameraCapture.SavePng(Camera.main, Path.Combine(CaptureDir, "ai_match.png"));
-                    captured = true;
-                }
                 elapsed += Time.deltaTime;
                 yield return null;
             }
@@ -200,13 +205,6 @@ namespace ArcaneTowers.Tests
             MatchResult r = GameManager.Instance.Result;
             Debug.Log($"[Arcane Towers] ШІ vs ШІ: {r.Outcome} ({r.Reason}), башти {r.DestroyedByPlayer}:{r.DestroyedByEnemy}, " +
                       $"HP {r.PlayerBuildingsHp}:{r.EnemyBuildingsHp}, час {elapsed:0} с");
-
-            if (!string.IsNullOrEmpty(CaptureDir))
-            {
-                Time.timeScale = 1f;
-                yield return new WaitForSecondsRealtime(1.3f);
-                CameraCapture.SavePng(Camera.main, Path.Combine(CaptureDir, "result.png"));
-            }
         }
     }
 }

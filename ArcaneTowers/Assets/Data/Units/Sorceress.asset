@@ -12,22 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72fcd078028ab0941a4e7145bbc9001d, type: 3}
   m_Name: Sorceress
   m_EditorClassIdentifier: ArcaneTowers::ArcaneTowers.UnitData
-  displayName: "\u0427\u0430\u0440\u0456\u0432\u043D\u0438\u0446\u044F"
+  displayName: "\u041E\u0441\u0430"
   maxHp: 380
-  bodyRadius: 0.35
+  bodyRadius: 0.75
   damage: 75
   attackInterval: 0.9
   attackRange: 2.5
   detectRange: 5.5
+  attackWindup: 0.14
   moveSpeed: 1.8
   layer: 1
   targets: 5
-  projectilePrefab: {fileID: 3650813808924936412, guid: 261b0d6e48b39fe45a40dc0ef779e629, type: 3}
+  projectilePrefab: {fileID: 5456803378272801307, guid: eaa5829e7da5d2b4aac2c9a352805b14, type: 3}
+  enemyProjectilePrefab: {fileID: 6705554693942660237, guid: d54f11e6422c44748abf4084ded747b0, type: 3}
   projectileSpeed: 12
-  look: {fileID: 11400000, guid: 0f86fb68b0455d04ab8343aa9327aaf6, type: 2}
-  enemyLook: {fileID: 11400000, guid: 1bf8e2007cb98ca49a697f8864424258, type: 2}
-  sprite: {fileID: 21300000, guid: 4ffc89d5ebbf0bd42ab81f526c8b4086, type: 3}
-  enemySprite: {fileID: 21300000, guid: 2eb10001d7bb31944be0e204c36f1ba5, type: 3}
-  color: {r: 1, g: 1, b: 1, a: 1}
-  teamTint: 0
-  visualScale: 1.45
+  view: {fileID: 5898642029784479434, guid: cc2214e02d9747b4fb865c4f92a98675, type: 3}
+  enemyView: {fileID: 2027769439696387674, guid: aab150fe5c19cb640b68f4ffbb4d50dd, type: 3}
+  visualScale: 0.95

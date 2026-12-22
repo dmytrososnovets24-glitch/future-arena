@@ -1,81 +1,86 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace ArcaneTowers
 {
     /// <summary>
-    /// Розкладка під форму екрана.
-    /// Вертикальний екран (телефон, вікно 720×1280): панель карт знизу, камера показує арену над нею.
-    /// Широкий екран (монітор ПК): панель карт праворуч від арени, камера наближається — арена більша.
+    /// Розкладка під форму екрана. Кожен блок інтерфейсу має два місця: для широкого екрана (монітор) і для
+    /// вертикального (телефон). Скрипт перемикає їх, масштаб інтерфейсу й вигляд камери.
     /// </summary>
     public class ResponsiveLayout : MonoBehaviour
     {
+        /// <summary>Місце блока: до якої точки екрана прив'язаний, де стоїть, якого розміру.</summary>
+        [System.Serializable]
+        public struct Place
+        {
+            public Vector2 anchorMin, anchorMax, pivot, position, size;
+            public float scale;
+            public bool hidden;
+        }
+
+        [System.Serializable]
+        public class Block
+        {
+            public RectTransform target;
+            public Place wide, tall;
+        }
+
         public static ResponsiveLayout Instance { get; private set; }
 
-        [SerializeField] private Camera worldCamera;
-        [SerializeField] private RectTransform cardPanel;
+        [SerializeField] private CameraRig cameraRig;
+        [SerializeField] private CanvasScaler scaler;
+        [Tooltip("З якого співвідношення ширини до висоти вмикається широка розкладка")]
+        [SerializeField] private float wideFromAspect = 1.1f;
+        [SerializeField] private List<Block> blocks = new List<Block>();
 
-        [Header("Вертикальний екран")]
-        [SerializeField] private float portraitCameraSize = 22f;
-        [SerializeField] private float portraitCameraY = -3.5f;
-
-        [Header("Широкий екран")]
-        [SerializeField] private float landscapeCameraSize = 18.4f;
-        [SerializeField] private Vector2 landscapePanelSize = new Vector2(1100f, 420f);
-        [SerializeField] private Vector2 landscapePanelOffset = new Vector2(-60f, -260f);
-
-        private Vector2 portraitAnchorMin, portraitAnchorMax, portraitPivot, portraitPosition, portraitSize;
+        private static readonly Vector2 WideReference = new Vector2(1920f, 1080f), TallReference = new Vector2(1080f, 1920f);
         private float appliedAspect = -1f;
 
         public bool IsLandscape { get; private set; }
 
+        /// <summary>Співвідношення сторін для знімків і тестів; 0 — брати з екрана.</summary>
+        public float ForcedAspect { get; set; }
+
         private void Awake()
         {
             Instance = this;
-            portraitAnchorMin = cardPanel.anchorMin;
-            portraitAnchorMax = cardPanel.anchorMax;
-            portraitPivot = cardPanel.pivot;
-            portraitPosition = cardPanel.anchoredPosition;
-            portraitSize = cardPanel.sizeDelta;
+            Apply(CurrentAspect); // ще до Start інших скриптів: на початку бою камера «прилітає» від цього виду
         }
+
+        /// <summary>Додає блок з двома місцями (викликає будівник інтерфейсу).</summary>
+        public void Add(RectTransform target, Place wide, Place tall) =>
+            blocks.Add(new Block { target = target, wide = wide, tall = tall });
 
         private void LateUpdate()
         {
-            float aspect = Screen.height > 0 ? Screen.width / (float)Screen.height : 0.5625f;
+            float aspect = CurrentAspect;
             if (!Mathf.Approximately(aspect, appliedAspect)) Apply(aspect);
         }
+
+        public float CurrentAspect => ForcedAspect > 0f ? ForcedAspect : Screen.width / (float)Mathf.Max(1, Screen.height);
 
         /// <summary>Застосувати розкладку для співвідношення сторін width / height.</summary>
         public void Apply(float aspect)
         {
             appliedAspect = aspect;
-            IsLandscape = aspect > 1f;
-            Vector3 cameraPosition = worldCamera.transform.position;
+            IsLandscape = aspect >= wideFromAspect;
+            scaler.referenceResolution = IsLandscape ? WideReference : TallReference;
+            cameraRig.Apply(aspect, IsLandscape);
 
-            if (IsLandscape)
+            foreach (Block block in blocks)
             {
-                worldCamera.orthographicSize = landscapeCameraSize;
-                worldCamera.transform.position = new Vector3(cameraPosition.x, 0f, cameraPosition.z);
-
-                cardPanel.anchorMin = cardPanel.anchorMax = new Vector2(1f, 0.5f);
-                cardPanel.pivot = new Vector2(1f, 0.5f);
-                cardPanel.sizeDelta = landscapePanelSize;
-                cardPanel.anchoredPosition = landscapePanelOffset;
+                if (block.target == null) continue;
+                Place p = IsLandscape ? block.wide : block.tall;
+                if (block.wide.hidden || block.tall.hidden) block.target.gameObject.SetActive(!p.hidden);
+                block.target.anchorMin = p.anchorMin;
+                block.target.anchorMax = p.anchorMax;
+                block.target.pivot = p.pivot;
+                block.target.sizeDelta = p.size;
+                block.target.anchoredPosition = p.position;
+                block.target.localScale = Vector3.one * p.scale;
+                if (block.target.TryGetComponent(out PressEffect press)) press.BaseScale = p.scale;
             }
-            else
-            {
-                worldCamera.orthographicSize = portraitCameraSize;
-                worldCamera.transform.position = new Vector3(cameraPosition.x, portraitCameraY, cameraPosition.z);
-
-                cardPanel.anchorMin = portraitAnchorMin;
-                cardPanel.anchorMax = portraitAnchorMax;
-                cardPanel.pivot = portraitPivot;
-                cardPanel.sizeDelta = portraitSize;
-                cardPanel.anchoredPosition = portraitPosition;
-            }
-
-            // Тряска камери відштовхується від базової позиції — оновлюємо її.
-            CameraShake shake = worldCamera.GetComponent<CameraShake>();
-            if (shake != null) shake.SetBasePosition(worldCamera.transform.localPosition);
         }
     }
 }

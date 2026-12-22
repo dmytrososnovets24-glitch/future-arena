@@ -12,67 +12,329 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c0f587d746bc584bb08020816d8ade9, type: 3}
   m_Name: SoundBank
   m_EditorClassIdentifier: ArcaneTowers::ArcaneTowers.SoundBank
-  battleMusic: {fileID: 8300000, guid: bbc92018aa8652246aeed0aaf6b01afc, type: 3}
-  finalMinuteMusic: {fileID: 8300000, guid: b64c0e4a320094c4984f14d24c13d445, type: 3}
-  musicVolume: 0.35
-  cardPlaced:
-  - {fileID: 8300000, guid: 680b7aac04cf8a44aa6c86443956830a, type: 3}
-  - {fileID: 8300000, guid: ebd3ce149cea91543884915e66fdf97f, type: 3}
-  - {fileID: 8300000, guid: 616628e8419000a4a847e44086e5aa08, type: 3}
-  - {fileID: 8300000, guid: 52121b97fb8ca154290940a127fc8d82, type: 3}
-  spellCast:
-  - {fileID: 8300000, guid: 605c07632404b7a4ab7675884586e992, type: 3}
-  - {fileID: 8300000, guid: 5a7f63cd304282d4595c51927598315c, type: 3}
-  cardSelected:
-  - {fileID: 8300000, guid: 56727f7efa9cb814f861538e7bb7734d, type: 3}
-  - {fileID: 8300000, guid: 75d043f3818a83544a3b86e5124980d7, type: 3}
-  - {fileID: 8300000, guid: 24e253215bbbe204bba7fb6df26b412d, type: 3}
-  playRejected:
-  - {fileID: 8300000, guid: 5ee8615fb5065924fab56bcff01073e0, type: 3}
-  - {fileID: 8300000, guid: 3d4db628d7f723448b714cc10f22b7e2, type: 3}
-  meleeHit:
-  - {fileID: 8300000, guid: a65b5faa8b1dccb49a3981b789b51f89, type: 3}
-  - {fileID: 8300000, guid: d9efa51dc38975a48b58fe92164d64ba, type: 3}
-  - {fileID: 8300000, guid: c798811077d1e1e4390c59afae5c07d2, type: 3}
-  - {fileID: 8300000, guid: e91e12dbc5c4886469307fc366325ba0, type: 3}
-  - {fileID: 8300000, guid: 102aea7dd5ca5e5478c939e31118654c, type: 3}
-  - {fileID: 8300000, guid: 96d92dd9d0df52743846825f53721c0d, type: 3}
-  - {fileID: 8300000, guid: c0d69e5ae63ff574c9c5254052c5c782, type: 3}
-  - {fileID: 8300000, guid: 1e1730c9e19568446b42b167deae1702, type: 3}
-  rangedShot:
-  - {fileID: 8300000, guid: 24500bfbfa9f4aa42b2ca9aac5dcefc8, type: 3}
-  - {fileID: 8300000, guid: 5279890626333674ca523cd14094fdba, type: 3}
-  projectileImpact:
-  - {fileID: 8300000, guid: 703452084acc911438cd3751d40f3d05, type: 3}
-  - {fileID: 8300000, guid: 9d47501a3f1eebe40bd45e4b28e32112, type: 3}
-  - {fileID: 8300000, guid: 7afcd78ac25384c4fb830fb037a74bdd, type: 3}
-  - {fileID: 8300000, guid: 0fe7fb869d6204a43b0750759bb1bd05, type: 3}
-  - {fileID: 8300000, guid: fc268c229162fb74087edabce1285061, type: 3}
-  towerShot:
-  - {fileID: 8300000, guid: d05d1ab9424f9464da50a2cb0ad507d2, type: 3}
-  - {fileID: 8300000, guid: c67bcc60bd85b374c9b8bb15a042ac48, type: 3}
-  - {fileID: 8300000, guid: 4e13c193cec33bf48b5d4a75f70b1a49, type: 3}
-  unitDeath:
-  - {fileID: 8300000, guid: e95eb641d1453c8498fb7902f0e5a96d, type: 3}
-  - {fileID: 8300000, guid: 91705a095ce424840ad3fae6ab1fea18, type: 3}
-  - {fileID: 8300000, guid: 047341758b2337f4fb05a78200c2dd65, type: 3}
-  - {fileID: 8300000, guid: 14b9465f29d898149975932fcb152f11, type: 3}
-  - {fileID: 8300000, guid: d3346f0cbb8cb054d9dfd989f592c9cf, type: 3}
-  towerDestroyed:
-  - {fileID: 8300000, guid: 7575c751b2949f2448115807ed6fba61, type: 3}
-  - {fileID: 8300000, guid: 229867748792d404980c49171def5214, type: 3}
-  - {fileID: 8300000, guid: ff4f88e80273e644694bc012a076c8e9, type: 3}
-  - {fileID: 8300000, guid: aec2a9e2be70971418da41113e7f998b, type: 3}
-  - {fileID: 8300000, guid: 9341285b2e8ba3842bbf34d0f35164be, type: 3}
-  explosion:
-  - {fileID: 8300000, guid: dbb849c84b3e2d04499db4cc57468a40, type: 3}
-  - {fileID: 8300000, guid: 9c4972fd4d1eb0d4ebc9932a741678db, type: 3}
-  - {fileID: 8300000, guid: 9515948fdd1b24543af98b94111c8c71, type: 3}
-  - {fileID: 8300000, guid: bf47cc27e3ef5fc4fb3812b4cf262957, type: 3}
-  - {fileID: 8300000, guid: 0ca64060a5169f344bbd3509392b96ab, type: 3}
-  countdownTick: {fileID: 8300000, guid: 95fdb3b35dd398c41b6aaf9bc2f9cd7f, type: 3}
-  countdownGo: {fileID: 8300000, guid: b69dc276aa473c2409973a7f4adab7a6, type: 3}
-  victory: {fileID: 8300000, guid: bb013103c6e2e35428eedc8fc155bb95, type: 3}
-  defeat: {fileID: 8300000, guid: b797671f7b93de542b6ffba1f982ea4d, type: 3}
-  draw: {fileID: 8300000, guid: 0de81afd7038d484b801a076caad8db5, type: 3}
-  effectsVolume: 0.7
+  menuMusic: {fileID: 8300000, guid: 822639135d6553047af26d510517fdd9, type: 3}
+  battleMusic: {fileID: 8300000, guid: 697b3aec88da23b4298567596d8d6db7, type: 3}
+  finalMinuteMusic: {fileID: 8300000, guid: 529a284101c1da148afd61f61bef2144, type: 3}
+  musicVolume: 0.45
+  crowd: {fileID: 8300000, guid: 1ca614e3532590c42bb831cdf455880e, type: 3}
+  hangar: {fileID: 8300000, guid: 5c1a36e5e26db4b4085537f37f7cca33, type: 3}
+  sounds:
+  - name: Click
+    id: 0
+    clips:
+    - {fileID: 8300000, guid: 4986cadc25cf617408c0dab6617e04a9, type: 3}
+    volume: 0.45
+    pause: 0.03
+    spread: 0.03
+  - name: Tab
+    id: 1
+    clips:
+    - {fileID: 8300000, guid: 8fb17e6312b8e9c4d945daabd21edc26, type: 3}
+    volume: 0.5
+    pause: 0.03
+    spread: 0.02
+  - name: Select
+    id: 2
+    clips:
+    - {fileID: 8300000, guid: ad573ad33bbe16e429cad278919e8b31, type: 3}
+    volume: 0.42
+    pause: 0
+    spread: 0.03
+  - name: Place
+    id: 3
+    clips:
+    - {fileID: 8300000, guid: 90864ce0ddd343c44808be929abdbcf5, type: 3}
+    volume: 0.55
+    pause: 0
+    spread: 0.03
+  - name: Reject
+    id: 4
+    clips:
+    - {fileID: 8300000, guid: f16f2b5660252d940a558007d949570b, type: 3}
+    volume: 0.45
+    pause: 0.1
+    spread: 0
+  - name: Claim
+    id: 5
+    clips:
+    - {fileID: 8300000, guid: d4576894918f828439dc6f3d593e7038, type: 3}
+    volume: 0.6
+    pause: 0
+    spread: 0
+  - name: Upgrade
+    id: 6
+    clips:
+    - {fileID: 8300000, guid: 8519c4858ae2e284788e1b3132d29ca0, type: 3}
+    volume: 0.7
+    pause: 0
+    spread: 0
+  - name: ChestShake
+    id: 7
+    clips:
+    - {fileID: 8300000, guid: f41aae6c761ecee459c8563f39955082, type: 3}
+    volume: 0.65
+    pause: 0
+    spread: 0
+  - name: ChestOpen
+    id: 8
+    clips:
+    - {fileID: 8300000, guid: ba46262318494fd439b3fb6732c74263, type: 3}
+    volume: 0.8
+    pause: 0
+    spread: 0
+  - name: DoorsClose
+    id: 9
+    clips:
+    - {fileID: 8300000, guid: ea9492ec0f2b64d4d895397c7763389c, type: 3}
+    volume: 0.75
+    pause: 0.2
+    spread: 0
+  - name: DoorsOpen
+    id: 10
+    clips:
+    - {fileID: 8300000, guid: 345c1bd1df071e64897ba985d96e83c2, type: 3}
+    volume: 0.6
+    pause: 0.2
+    spread: 0
+  - name: Tick
+    id: 11
+    clips:
+    - {fileID: 8300000, guid: b8887fb48a825f242bf67555adb51d37, type: 3}
+    volume: 0.75
+    pause: 0
+    spread: 0
+  - name: Go
+    id: 12
+    clips:
+    - {fileID: 8300000, guid: ee7a1e09367056445bb3fa99e9bdc21d, type: 3}
+    volume: 0.85
+    pause: 0
+    spread: 0
+  - name: Alarm
+    id: 13
+    clips:
+    - {fileID: 8300000, guid: d9c77c3e67b0e1b4dbb58a2d7ce3e313, type: 3}
+    volume: 0.55
+    pause: 0
+    spread: 0
+  - name: Victory
+    id: 14
+    clips:
+    - {fileID: 8300000, guid: 7d209510824b24d4ca2ccc3574264aea, type: 3}
+    volume: 0.95
+    pause: 0
+    spread: 0
+  - name: Defeat
+    id: 15
+    clips:
+    - {fileID: 8300000, guid: ecc8efbfbced3fc4a8bb7ca0cff300a7, type: 3}
+    volume: 0.95
+    pause: 0
+    spread: 0
+  - name: Draw
+    id: 16
+    clips:
+    - {fileID: 8300000, guid: 9e54d5a29cbfde042af048d388837cd6, type: 3}
+    volume: 0.95
+    pause: 0
+    spread: 0
+  - name: Drop
+    id: 17
+    clips:
+    - {fileID: 8300000, guid: 2661de5e2820d704ab1f079be6fb97f5, type: 3}
+    volume: 0.5
+    pause: 0.05
+    spread: 0.05
+  - name: Land
+    id: 18
+    clips:
+    - {fileID: 8300000, guid: 643a44fc07e02bb45991e59b0f67be3f, type: 3}
+    - {fileID: 8300000, guid: c5ba41d39f192544eb37151b9026f598, type: 3}
+    volume: 0.6
+    pause: 0.05
+    spread: 0.06
+  - name: LandHeavy
+    id: 19
+    clips:
+    - {fileID: 8300000, guid: ad3d7379a88bedb4591c6c4f8098d65a, type: 3}
+    - {fileID: 8300000, guid: 4bb6ac903e8226f418340ed96674bbe1, type: 3}
+    volume: 0.85
+    pause: 0.05
+    spread: 0.04
+  - name: Step
+    id: 20
+    clips:
+    - {fileID: 8300000, guid: e566037c2ff8fe24fa637b83c977260b, type: 3}
+    - {fileID: 8300000, guid: dfbdc5bf656ecc648be4e3e73cd24f3a, type: 3}
+    - {fileID: 8300000, guid: 45a97b5b61159d947b378186f34c32bf, type: 3}
+    - {fileID: 8300000, guid: a44b9393e29c4944d95d80a3f75a6780, type: 3}
+    volume: 0.34
+    pause: 0.09
+    spread: 0.07
+  - name: Slash
+    id: 21
+    clips:
+    - {fileID: 8300000, guid: 87ec311b6a59b7645b2fccb28444b764, type: 3}
+    - {fileID: 8300000, guid: 709e589593317c1478795ad96a474526, type: 3}
+    - {fileID: 8300000, guid: 75c61231db516bc41aaa67c1cf252b4e, type: 3}
+    - {fileID: 8300000, guid: 26e3565da8e1daa4497cff06a40dc78a, type: 3}
+    volume: 0.5
+    pause: 0.06
+    spread: 0.06
+  - name: Clang
+    id: 22
+    clips:
+    - {fileID: 8300000, guid: ac30ce15ccb3baf47b0cb1ce8705378f, type: 3}
+    - {fileID: 8300000, guid: 7e6efa1a8d50493419a9654fcb3c0dca, type: 3}
+    - {fileID: 8300000, guid: dcb8ab37ba899404584b3e56ce4aa541, type: 3}
+    - {fileID: 8300000, guid: 2ad8e7020275d7844880318fc2090f84, type: 3}
+    volume: 0.34
+    pause: 0.06
+    spread: 0.07
+  - name: Carbine
+    id: 23
+    clips:
+    - {fileID: 8300000, guid: 9b04b387037678d42a4829f486ef8568, type: 3}
+    - {fileID: 8300000, guid: 1bb96e71d958dd449a0e0b7b501ac73e, type: 3}
+    - {fileID: 8300000, guid: 39c444f2544ac894c959290c6e75fd6a, type: 3}
+    - {fileID: 8300000, guid: 0e1bb042b0be7ef4ba9921f607dbe187, type: 3}
+    volume: 0.36
+    pause: 0.06
+    spread: 0.06
+  - name: DroneShot
+    id: 24
+    clips:
+    - {fileID: 8300000, guid: 036ea54bfcb87944badb99646b9c46dc, type: 3}
+    - {fileID: 8300000, guid: 8954768822006064f81d6e4712f2d02a, type: 3}
+    - {fileID: 8300000, guid: d60d5b7ab6a77e1469b1a7196e0d45d3, type: 3}
+    - {fileID: 8300000, guid: a65232194b4759147a8d1fc59e0bd2e3, type: 3}
+    volume: 0.34
+    pause: 0.06
+    spread: 0.06
+  - name: Railgun
+    id: 25
+    clips:
+    - {fileID: 8300000, guid: 60a8409803c314247b8eab906ca482f1, type: 3}
+    - {fileID: 8300000, guid: d72b479881e2a1045936f463c1d60f07, type: 3}
+    - {fileID: 8300000, guid: e608fc8af7e7ba043988c966c5151150, type: 3}
+    volume: 0.58
+    pause: 0.05
+    spread: 0.05
+  - name: TowerShot
+    id: 26
+    clips:
+    - {fileID: 8300000, guid: 2ca0fd94c32260c4abb28a5b47335d42, type: 3}
+    - {fileID: 8300000, guid: 4e5db171bc591aa4794fc950a7cbe5ef, type: 3}
+    - {fileID: 8300000, guid: 37ed3d9bb62b20f4a85d5822710fe8e5, type: 3}
+    - {fileID: 8300000, guid: 0f9333119fa856944831e4b67bd1da81, type: 3}
+    volume: 0.34
+    pause: 0.07
+    spread: 0.06
+  - name: FortressShot
+    id: 27
+    clips:
+    - {fileID: 8300000, guid: c980f00050f3843429ab60a9ec77f15a, type: 3}
+    - {fileID: 8300000, guid: 55889b7a8e009ac438fa4343677b4913, type: 3}
+    - {fileID: 8300000, guid: a84c54727ba78ac4087d6cc2ef6a8c9b, type: 3}
+    volume: 0.42
+    pause: 0.07
+    spread: 0.05
+  - name: Hit
+    id: 28
+    clips:
+    - {fileID: 8300000, guid: 51c7503759fecec43848bc384f0f9bb7, type: 3}
+    - {fileID: 8300000, guid: 22e34f0164393e840b0e38d9fa6b5df6, type: 3}
+    - {fileID: 8300000, guid: 36f8fb610abed17499a61daf9b209041, type: 3}
+    - {fileID: 8300000, guid: 18c55094eb7afbf4da006b8fd558ca0a, type: 3}
+    volume: 0.28
+    pause: 0.05
+    spread: 0.08
+  - name: ShieldHit
+    id: 29
+    clips:
+    - {fileID: 8300000, guid: ba0f84a2e9c16164f94eac9d27d187ea, type: 3}
+    - {fileID: 8300000, guid: f72fb74a330d7184c8419a8a7da168b4, type: 3}
+    - {fileID: 8300000, guid: 8f4584aa345422e4290c6c6ff9cea245, type: 3}
+    volume: 0.32
+    pause: 0.08
+    spread: 0.07
+  - name: ShieldBreak
+    id: 30
+    clips:
+    - {fileID: 8300000, guid: 46bbdc85e4455184badaf2b04886b215, type: 3}
+    volume: 0.85
+    pause: 0.1
+    spread: 0.03
+  - name: Pop
+    id: 31
+    clips:
+    - {fileID: 8300000, guid: 37e7a8fa3de75624a825b2cd86db408e, type: 3}
+    - {fileID: 8300000, guid: 0c78b54a370895b4795dd9e4c4a88aff, type: 3}
+    - {fileID: 8300000, guid: c34480a5d16f81d42b17a1adc5e31ca7, type: 3}
+    - {fileID: 8300000, guid: ed7007206a9df4541b4f4d91bce62404, type: 3}
+    volume: 0.6
+    pause: 0.05
+    spread: 0.07
+  - name: Explosion
+    id: 32
+    clips:
+    - {fileID: 8300000, guid: e09e18b3a5e9afb48bdd49afc261665e, type: 3}
+    - {fileID: 8300000, guid: f87c8afd42cf33f42aa749dafefbd7d7, type: 3}
+    - {fileID: 8300000, guid: 851438ff7a060bb43b320e8f80ea9e82, type: 3}
+    volume: 0.85
+    pause: 0.05
+    spread: 0.05
+  - name: TowerFall
+    id: 33
+    clips:
+    - {fileID: 8300000, guid: bf85006220c522f4c87ba8885de26297, type: 3}
+    - {fileID: 8300000, guid: a47937782adf07d459b7d44946b8f1cc, type: 3}
+    volume: 1
+    pause: 0.1
+    spread: 0.03
+  - name: StrikeCharge
+    id: 34
+    clips:
+    - {fileID: 8300000, guid: ffccf18b29aef08489a3a7889544cf23, type: 3}
+    volume: 0.6
+    pause: 0
+    spread: 0.02
+  - name: StrikeBlast
+    id: 35
+    clips:
+    - {fileID: 8300000, guid: 411334119c2469d40ba5d2f161c22322, type: 3}
+    volume: 1
+    pause: 0
+    spread: 0.03
+  - name: Repair
+    id: 36
+    clips:
+    - {fileID: 8300000, guid: a953673d228cdcb43a846a54f99402c4, type: 3}
+    volume: 0.6
+    pause: 0
+    spread: 0
+  - name: Cheer
+    id: 37
+    clips:
+    - {fileID: 8300000, guid: dd17591de5dbfc04795a741bf19f08c5, type: 3}
+    - {fileID: 8300000, guid: 381b3399dd4f80d4fa5d17bdd2803fee, type: 3}
+    volume: 0.6
+    pause: 0.5
+    spread: 0.03
+  - name: Groan
+    id: 38
+    clips:
+    - {fileID: 8300000, guid: f88e5ffeb36ecab42926b7758856ed9c, type: 3}
+    volume: 0.55
+    pause: 0.5
+    spread: 0.03
+  - name: Weld
+    id: 39
+    clips:
+    - {fileID: 8300000, guid: fab333b666c1fe147bae71f2b6f29612, type: 3}
+    - {fileID: 8300000, guid: 2823a3e9f7bf922428b0f333a132550b, type: 3}
+    - {fileID: 8300000, guid: 978c56a37f6610d4b9fdc9e4faf36e01, type: 3}
+    volume: 0.16
+    pause: 0.3
+    spread: 0.08
+  effectsVolume: 0.62

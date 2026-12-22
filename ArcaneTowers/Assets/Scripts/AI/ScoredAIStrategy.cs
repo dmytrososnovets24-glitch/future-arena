@@ -89,7 +89,7 @@ namespace ArcaneTowers
                 // 2) Атака: краще по дорозі зі слабшою ворожою баштою.
                 float towerHealth = EnemyTowerHealthFraction(me, lane);
                 float attack = 25f + (1f - towerHealth) * 25f;
-                if (unit.targets == TargetMask.Buildings) attack += 12f;  // голем — саме для штурму
+                if (unit.targets == TargetMask.Buildings) attack += 12f;  // Мех — саме для штурму
                 if (info.EnemyHp > 0f) attack -= 15f;                     // спершу треба відбитися
                 list.Add(new Candidate { Action = new AIAction(slot, AttackPosition(me, lane, unit)), Score = attack + noise });
             }

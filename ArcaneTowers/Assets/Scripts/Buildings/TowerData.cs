@@ -18,8 +18,14 @@ namespace ArcaneTowers
         public float attackInterval = 0.8f;
         public float projectileSpeed = 14f;
         public Projectile projectilePrefab;
+        [Tooltip("Снаряд ворожих споруд (свого кольору). Якщо не задано — той самий, що й у гравця")]
+        public Projectile enemyProjectilePrefab;
 
         [Tooltip("Башти б'ють і наземні, і повітряні цілі (розділ 3 завдання)")]
         public TargetMask targets = TargetMask.Ground | TargetMask.Air;
+
+        /// <summary>Снаряд для споруди конкретної команди.</summary>
+        public Projectile ProjectileFor(Team team) =>
+            team == Team.Enemy && enemyProjectilePrefab != null ? enemyProjectilePrefab : projectilePrefab;
     }
 }

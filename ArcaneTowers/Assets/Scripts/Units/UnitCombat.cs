@@ -14,7 +14,7 @@ namespace ArcaneTowers
     /// <summary>
     /// Поведінка юніта в бою (розділ 7 завдання):
     /// 1) шукає найближчу допустиму ворожу ціль у радіусі виявлення;
-    /// 2) якщо ціль у радіусі атаки — атакує;
+    /// 2) якщо ціль у радіусі атаки — атакує: замах (attackWindup), потім удар або постріл;
     /// 3) інакше йде до цілі;
     /// 4) після знищення цілі шукає наступну;
     /// 5) якщо ворогів поруч немає — іде своєю дорогою до ворожої башти, потім до фортеці.
@@ -25,12 +25,13 @@ namespace ArcaneTowers
 
         private Unit unit;
         private float spawnTimer;
-        private float cooldown;
+        private float cooldown;    // скільки лишилося до наступного удару
+        private float windup = -1f; // скільки лишилося замахуватися (менше нуля — замаху немає)
 
         public UnitState State { get; private set; }
         public Health Target { get; private set; }
 
-        /// <summary>Юніт завдав удару або випустив снаряд (для анімації та звуку).</summary>
+        /// <summary>Юніт завдав удару або випустив снаряд (для звуку).</summary>
         public event Action<Unit, Health> Attacked;
 
         public void Init(Unit owner)
@@ -56,7 +57,14 @@ namespace ArcaneTowers
 
             // Кроки 1 і 4: якщо поточна ціль недійсна — шукаємо нову.
             if (!IsTargetValid(Target))
+            {
                 Target = FindTarget();
+                if (windup >= 0f) // ціль зникла під час замаху — починаємо новий удар
+                {
+                    windup = -1f;
+                    cooldown = 0f;
+                }
+            }
 
             // Крок 5: ворогів поруч немає — ідемо дорогою.
             if (Target == null)
@@ -66,22 +74,31 @@ namespace ArcaneTowers
                 return;
             }
 
+            // Замах уже почався: стоїмо й доводимо удар до кінця.
+            if (windup >= 0f)
+            {
+                windup -= Time.deltaTime;
+                if (windup < 0f) Attack(Target);
+                return;
+            }
+
             float distance = Target.EdgeDistanceFrom(transform.position);
             if (distance <= unit.Data.attackRange)
             {
-                // Крок 2: атакуємо.
+                // Крок 2: атакуємо. Інтервал між ударами не змінюється — замах входить у нього.
                 State = UnitState.Attacking;
                 if (cooldown <= 0f)
                 {
-                    Attack(Target);
                     cooldown = unit.Data.attackInterval;
+                    windup = unit.Data.attackWindup;
+                    unit.View.BeginAttack(Target.SurfacePoint(transform.position), windup);
                 }
             }
             else
             {
                 // Крок 3: підходимо до цілі.
                 State = UnitState.Chasing;
-                unit.Movement.MoveTowards(Target.Position);
+                unit.Movement.Approach(Target, unit.Data.attackRange);
             }
         }
 
@@ -98,16 +115,18 @@ namespace ArcaneTowers
 
         private void Attack(Health target)
         {
+            float damage = Mathf.Round(unit.Data.damage * unit.StatMultiplier);
+            unit.View.Strike(target.SurfacePoint(transform.position));
+
             if (unit.Data.IsRanged)
             {
-                // Снаряд вилітає з середини тіла (точка опори юніта — біля ніг).
-                Vector3 origin = unit.Body != null ? unit.Body.bounds.center : transform.position;
-                Projectile projectile = Instantiate(unit.Data.projectilePrefab, origin, Quaternion.identity);
-                projectile.Launch(target, unit.Data.damage, unit.Data.projectileSpeed);
+                // Снаряд вилітає з дула зброї в руках моделі.
+                Projectile projectile = Instantiate(unit.Data.ProjectileFor(unit.Team), unit.View.ShotOrigin, Quaternion.identity);
+                projectile.Launch(target, damage, unit.Data.projectileSpeed);
             }
             else
             {
-                target.TakeDamage(unit.Data.damage);
+                target.TakeDamage(damage, transform.position);
             }
 
             Attacked?.Invoke(unit, target);

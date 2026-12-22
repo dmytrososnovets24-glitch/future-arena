@@ -12,22 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72fcd078028ab0941a4e7145bbc9001d, type: 3}
   m_Name: Archer
   m_EditorClassIdentifier: ArcaneTowers::ArcaneTowers.UnitData
-  displayName: "\u041B\u0443\u0447\u043D\u0438\u043A"
+  displayName: "\u0421\u043F\u0435\u043A\u0442\u0440"
   maxHp: 320
-  bodyRadius: 0.35
+  bodyRadius: 0.5
   damage: 60
   attackInterval: 1
   attackRange: 5
   detectRange: 6
+  attackWindup: 0.16
   moveSpeed: 1.2
   layer: 0
   targets: 7
-  projectilePrefab: {fileID: 5050880822818317243, guid: c4ce36d8594cf614b98d7ce09939ce95, type: 3}
+  projectilePrefab: {fileID: 234330771510322529, guid: 562d3e0f851b8be48a630920e8ec1ded, type: 3}
+  enemyProjectilePrefab: {fileID: 8468168378673788972, guid: ea884155a8dc0e449b7334f7693ca700, type: 3}
   projectileSpeed: 12
-  look: {fileID: 11400000, guid: d79709d5527bc124e9e2901bb7cc934b, type: 2}
-  enemyLook: {fileID: 11400000, guid: 5eb58078dc9695e448f7cc1362ffa6f7, type: 2}
-  sprite: {fileID: 21300000, guid: 012c4999cdb39a84481cb34c2b6d59e5, type: 3}
-  enemySprite: {fileID: 21300000, guid: dc620f255e88fb747b45ee22367e0a7e, type: 3}
-  color: {r: 1, g: 1, b: 1, a: 1}
-  teamTint: 0
-  visualScale: 1.65
+  view: {fileID: 8886740113380805921, guid: deced7277e5b3704ea9b8fd8eb2ab5f6, type: 3}
+  enemyView: {fileID: 5550827274248814872, guid: dab6a4b3ebe70974c8c3ebeb4d3bc891, type: 3}
+  visualScale: 1.28
